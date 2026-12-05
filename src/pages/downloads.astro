@@ -4,6 +4,12 @@ import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import day from "../assets/downloads/zoom-background-day.png";
 import night from "../assets/downloads/zoom-background-night.png";
+import mountainDay from "../assets/downloads/wallpaper-mountain-day.png";
+import mountainNight from "../assets/downloads/wallpaper-mountain-night.png";
+import plateDay from "../assets/downloads/wallpaper-plate-day.png";
+import plateNight from "../assets/downloads/wallpaper-plate-night.png";
+import stickersDay from "../assets/downloads/wallpaper-stickers-day.png";
+import stickersNight from "../assets/downloads/wallpaper-stickers-night.png";
 
 // The videos are in public/downloads/. To add another, put the file there,
 // a still picture of it in src/assets/downloads/, and a line in this list.
@@ -25,9 +31,51 @@ const backgrounds = [
     size: "7 MB",
   },
 ];
+
+// The wallpapers are in public/downloads/wallpapers/, drawn by
+// scripts/wallpapers/ (see the README there). Every design comes in a day and
+// a night version, in each of the sizes below.
+const sizes = [
+  { name: "iPhone", size: "1290x2796" },
+  { name: "Android phone", size: "1440x3200" },
+  { name: "Tablet", size: "2048x2732" },
+  { name: "Laptop", size: "3456x2234" },
+  { name: "Desktop 4K", size: "3840x2160" },
+  { name: "Ultrawide", size: "3440x1440" },
+  { name: "Super ultrawide", size: "5120x1440" },
+];
+const wallpapers = [
+  {
+    id: "mountain",
+    name: "Table Mountain",
+    text: "The scene from our home page, with the cable cars, Clawd and the strawberries.",
+    versions: [
+      { id: "day", name: "Day", image: mountainDay, alt: "Table Mountain drawn in dots under a coral sun, with Clawd and two strawberries on the shore." },
+      { id: "night", name: "Night", image: mountainNight, alt: "Table Mountain drawn in dots under a crescent moon and stars, with Clawd and two strawberries on the shore." },
+    ],
+  },
+  {
+    id: "plate",
+    name: "Cape Town",
+    text: "Our name over a little Table Mountain. Calm enough to sit behind a busy desktop.",
+    versions: [
+      { id: "day", name: "Day", image: plateDay, alt: "The words Claude Community arched over a round drawing of Table Mountain, with Cape Town below, on coral." },
+      { id: "night", name: "Night", image: plateNight, alt: "The words Claude Community arched over a round drawing of Table Mountain, with Cape Town below, on dark." },
+    ],
+  },
+  {
+    id: "stickers",
+    name: "Clawd stickers",
+    text: "Every Clawd sticker, scattered like the lid of a well-travelled laptop.",
+    versions: [
+      { id: "day", name: "Day", image: stickersDay, alt: "Clawd stickers scattered across an ivory background." },
+      { id: "night", name: "Night", image: stickersNight, alt: "Clawd stickers scattered across a dark background." },
+    ],
+  },
+];
 ---
 
-<Base title="Downloads" description="Free animated Zoom backgrounds from Cape Town's Claude community: Table Mountain, the cable cars and Clawd, in a day and a night version.">
+<Base title="Downloads" description="Free wallpapers and animated Zoom backgrounds from Cape Town's Claude community: Table Mountain, the cable cars and Clawd, in day and night versions.">
   <PageHead
     title="Downloads"
     lede="Free things to take with you."
@@ -35,6 +83,50 @@ const backgrounds = [
   />
 
   <section class="wrap body">
+    <h2 class="heading">Wallpapers</h2>
+    <p class="lede intro">
+      Three designs for your phone, laptop or monitor, each in a day and a night version. Pick the size closest to your screen; a
+      bigger one scales down neatly.
+    </p>
+
+    <div class="wallpapers">
+      {
+        wallpapers.map((design) => (
+          <article class="wallpaper">
+            <h3 class="title">{design.name}</h3>
+            <p class="muted">{design.text}</p>
+            <ul class="backgrounds versions">
+              {design.versions.map((version) => (
+                <li>
+                  <Image class="preview" src={version.image} alt={version.alt} widths={[480, 720, 960]} sizes="(min-width: 50rem) 32rem, 92vw" />
+                  <h4 class="label">{version.name}</h4>
+                  <ul class="sizes">
+                    {sizes.map((item) => (
+                      <li>
+                        <a class="pill pill-link" href={`/downloads/wallpapers/claude-cape-town-${design.id}-${version.id}-${item.size}.png`} download>
+                          <span class="visually-hidden">
+                            {design.name}, {version.name.toLowerCase()}:{" "}
+                          </span>
+                          {item.name}
+                          <span class="visually-hidden"> ({item.size.replace("x", " by ")})</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+    <p class="small muted sizes-note">
+      PNG images. iPhone 1290 by 2796, Android phone 1440 by 3200, tablet 2048 by 2732, laptop 3456 by 2234, desktop 3840 by 2160,
+      ultrawide 3440 by 1440, super ultrawide 5120 by 1440.
+    </p>
+  </section>
+
+  <section class="wrap body zoom">
     <h2 class="heading">Animated Zoom backgrounds</h2>
     <p class="lede intro">
       The scene from our home page for your video calls: Table Mountain, the cable cars, drifting clouds, and Clawd strolling the
@@ -99,6 +191,45 @@ const backgrounds = [
     margin-bottom: var(--space-3);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
+  }
+  .zoom {
+    padding-top: 0;
+  }
+  .wallpapers {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-7);
+  }
+  .wallpaper {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .versions {
+    margin-top: var(--space-4);
+  }
+  .label {
+    margin: 0;
+    font: 600 var(--text-body) var(--font-label);
+  }
+  .sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sizes li {
+    display: block;
+  }
+  /* Big enough to tap on a phone. */
+  .sizes .pill {
+    min-height: 2.25rem;
+    padding-inline: var(--space-4);
+    font-size: var(--text-small);
+  }
+  .sizes-note {
+    margin-top: var(--space-7);
   }
   .backgrounds .btn {
     margin-top: var(--space-3);
