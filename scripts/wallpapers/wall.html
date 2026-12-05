@@ -1,0 +1,198 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family:"ASans"; src:url("../../public/fonts/AnthropicSansDisplay-Semibold.woff2") format("woff2"); }
+  @font-face { font-family:"ASerif"; src:url("../../public/fonts/AnthropicSerifDisplay-Light.woff2") format("woff2"); }
+  :root { --bg:#faf9f5; --dither:rgb(20 20 19 / 0.62); --coral:#d97757; --ivory:#faf9f5; --ink:#141413; --text:#141413; }
+  :root.dark { --bg:#1a1917; --dither:rgb(250 249 245 / 0.5); --text:#faf9f5; }
+  html,body { margin:0; width:100vw; height:100vh; overflow:hidden; background:var(--bg); }
+  svg { position:absolute; inset:0; width:100%; height:100%; }
+  .dot { fill:var(--dither); }
+  .backing { fill:var(--bg); }
+  .ridge { fill:none; stroke:var(--dither); stroke-width:1.5; stroke-linejoin:round; }
+  .sun-disc, .dot-sun { fill:var(--coral); }
+  .dark .sun { display:none; }
+  .night { display:none; }
+  .dark .night { display:inline; }
+  .moon-disc { fill:var(--ivory); }
+  .moon-bite { fill:var(--bg); }
+  .stars circle { fill:rgb(250 249 245 / 0.8); }
+  .shooting { stroke:var(--ivory); stroke-width:2; stroke-linecap:round; opacity:.8; }
+  .lights rect { fill:var(--coral); }
+  .lights rect:nth-child(2n) { fill:var(--ivory); }
+  .bird { fill:none; stroke:var(--dither); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .cable { stroke:var(--dither); stroke-width:1; }
+  .car rect { fill:var(--coral); stroke:var(--bg); stroke-width:2; }
+  .sprite { position:absolute; }
+  .px { image-rendering:pixelated; }
+  /* plate */
+  .plate { --bg:#d97757; --dither:rgb(20 20 19 / 0.7); --arch:#faf9f5; --name:#141413; --sunc:#faf9f5; --ring:#141413; }
+  .plate.dark { --bg:#1a1917; --dither:rgb(250 249 245 / 0.5); --arch:#d97757; --name:#faf9f5; --sunc:#d97757; --ring:#faf9f5; }
+  .arch { font-family:"ASans"; font-size:64px; letter-spacing:0.13em; fill:var(--arch); }
+  .name { font-family:"ASerif"; font-size:196px; fill:var(--name); }
+  .ring { fill:none; stroke:var(--ring); stroke-width:11; }
+  .psun { fill:var(--sunc); }
+  /* stickers */
+  .stick { --bg:#f0eee5; --dither:rgb(20 20 19 / 0.16); }
+  .stick.dark { --bg:#1a1917; --dither:rgb(250 249 245 / 0.13); }
+  .sticker { position:absolute; transform-origin:center; }
+</style>
+</head>
+<body>
+<script>
+const q = new URLSearchParams(location.search);
+const design = q.get("design") || "mountain", theme = q.get("theme") || "light";
+const root = document.documentElement;
+if (theme === "dark") root.classList.add("dark");
+const W = innerWidth, H = innerHeight, portrait = H > W;
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const skyPts = "L-1700,300 L-1500,284 L-1360,292 L-1200,268 L-1050,276 L-900,256 L-760,262 L-620,244 L-480,252 L-330,238 L-200,250 L-60,262 L90,246 L170,222 L232,168 L268,124 L292,104 L318,128 L352,160 L392,172 L424,122 L452,86 L486,76 L560,79 L640,74 L730,78 L812,75 L838,92 L872,150 L912,196 L962,220 L1004,200 L1040,150 L1066,112 L1086,96 L1108,116 L1136,168 L1178,204 L1240,208 L1310,196 L1380,214 L1500,240 L1640,232 L1760,248 L1900,242 L2060,260 L2200,254 L2360,270 L2520,266 L2700,284 L3100,296";
+// scale a path of "Lx,y" points about the shoreline (y=284) and an x centre
+const warp = (kx, ky, cx0 = 0) => skyPts.replace(/L(-?[\d.]+),(-?[\d.]+)/g, (m, x, y) => `L${(cx0 + (x - cx0) * kx).toFixed(1)},${(284 + (y - 284) * ky).toFixed(1)}`);
+let ridgePts = skyPts, skyline = "M-1700,330 " + skyPts + " L3100,330 Z";
+const defs = (sunX, sunY) => `
+  <pattern id="dots-far" width="12" height="12" patternUnits="userSpaceOnUse"><circle class="dot" cx="3" cy="3" r="1.8"/></pattern>
+  <pattern id="dots-mid" width="6" height="6" patternUnits="userSpaceOnUse"><circle class="dot" cx="3" cy="3" r="1.65"/></pattern>
+  <pattern id="dots-near" width="6" height="6" patternUnits="userSpaceOnUse"><circle class="dot" cx="3" cy="3" r="2.15"/></pattern>
+  <pattern id="dots-front" width="6" height="6" patternUnits="userSpaceOnUse"><circle class="dot" cx="3" cy="3" r="2.6"/></pattern>
+  <pattern id="dots-sun" width="9" height="9" patternUnits="userSpaceOnUse"><circle class="dot-sun" cx="3" cy="3" r="1.7"/></pattern>
+  <linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1"><stop offset="0.25" stop-color="#000"/><stop offset="0.95" stop-color="#fff"/></linearGradient>
+  <linearGradient id="fade-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <radialGradient id="fade-out"><stop offset="0.45" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+  <mask id="lower"><rect x="-1700" width="4800" height="330" fill="url(#fade-down)"/></mask>
+  <mask id="glow"><circle cx="${sunX}" cy="${sunY}" r="120" fill="url(#fade-out)"/></mask>
+  <path id="cloud" d="M18,30 h36 v-12 h30 v-12 h42 v12 h24 v12 h36 v12 h-168 Z"/>`;
+
+function mountain() {
+  const s = portrait ? W / 700 : Math.max(H / 780, W / 2400);
+  const ky = portrait ? 1.45 : 1.12, Y = (y) => 284 + (y - 284) * ky;
+  ridgePts = warp(1, ky); skyline = "M-1700,330 " + ridgePts + " L3100,330 Z";
+  const VW = W / s, VH = H / s;
+  const Cx = portrait ? 790 : 700;
+  const ox = VW / 2 - Cx;                         // scene x -> view x
+  const shoreY = VH * (portrait ? 0.78 : 0.74);   // view y of the shoreline
+  const oy = shoreY - 284;                        // skyline group offset
+  const topY = oy + Y(74);                        // plateau
+  const sunX = 948, sunY = oy + Y(178);
+  let h = `<svg viewBox="0 0 ${VW} ${VH}"><defs>${defs(sunX, sunY)}</defs><g transform="translate(${ox} 0)">`;
+  // stars
+  const x0 = -ox, x1 = VW - ox;
+  const nStars = Math.round((VW * (shoreY - 200)) / 9000);
+  h += `<g class="night stars">`;
+  for (let i = 0; i < nStars; i++) h += `<circle cx="${(x0 + rnd() * VW).toFixed(0)}" cy="${(rnd() * (topY + 60)).toFixed(0)}" r="${(1.1 + rnd() * 1).toFixed(2)}" opacity="${(0.3 + rnd() * 0.7).toFixed(2)}"/>`;
+  h += `</g>`;
+  const moonX = portrait ? Cx - 200 : Cx - 470, moonY = portrait ? topY * 0.60 : Math.max(70, topY * 0.36);
+  h += `<g class="night"><circle class="moon-disc" cx="${moonX}" cy="${moonY}" r="30"/><circle class="moon-bite" cx="${moonX + 14}" cy="${moonY - 10}" r="26"/>
+    <line class="shooting" x1="${Cx + 330}" y1="${topY * (portrait ? 0.62 : 0.2)}" x2="${Cx + 278}" y2="${topY * (portrait ? 0.62 : 0.2) + 26}"/></g>`;
+  h += `<g class="sun"><circle cx="${sunX}" cy="${sunY}" r="120" fill="url(#dots-sun)" mask="url(#glow)"/><circle class="sun-disc" cx="${sunX}" cy="${sunY}" r="48"/></g>`;
+  // clouds: [dx from centre as fraction of half-width, y as fraction of topY, scale]
+  const cl = portrait
+    ? [[-0.50, 0.44, 1.25], [0.55, 0.52, 1.0], [0.2, 0.72, 0.9]]
+    : [[-0.95, 0.14, 1.5], [0.30, 0.10, 1.9], [0.80, 0.44, 1.2], [-0.18, 0.50, 1.0], [-1.45, 0.52, 1.2], [1.45, 0.16, 1.5]];
+  for (const [fx, fy, sc] of cl) {
+    const x = Cx + fx * (portrait ? VW / 2 : 800) - 84 * sc, y = fy * topY;
+    if (y + 42 * sc > topY - 40) continue;
+    h += `<g transform="translate(${x} ${y}) scale(${sc})"><use href="#cloud" class="backing"/><use href="#cloud" fill="url(#dots-mid)"/></g>`;
+  }
+  // birds
+  const bx = Cx - (portrait ? 120 : 250), by = topY - 46;
+  for (const [dx, dy, f] of [[0, 0, 1], [26, -14, 0.4], [44, 8, -0.3]])
+    h += `<path class="bird" d="M${bx + dx - 9},${by + dy - 6 * f} L${bx + dx},${by + dy} L${bx + dx + 9},${by + dy - 6 * f}"/>`;
+  h += `<g transform="translate(0 ${oy})">
+    <path class="backing" d="${skyline}"/><path d="${skyline}" fill="url(#dots-far)"/><path d="${skyline}" fill="url(#dots-mid)" mask="url(#lower)"/>
+    <path class="ridge" d="M-1700,300 ${ridgePts}"/>
+    <line class="cable" x1="826" y1="${Y(78)}" x2="912" y2="${Y(226)}"/>
+    <g class="car"><rect x="878" y="${Y(181) - 4}" width="20" height="13" rx="3"/></g>
+    <g class="car"><rect x="836" y="${Y(108) - 4}" width="20" height="13" rx="3"/></g>
+    <g class="night lights">`;
+  const lightXs = [150, 236, 318, 392, 470, 520, 598, 660, 742, 806, 880, 968, 1042, 1130, 1216, 1290];
+  lightXs.forEach((x, i) => { h += `<rect x="${x}" y="${262 + ((i * 7) % 16)}" width="5" height="5" opacity="${(0.45 + rnd() * 0.55).toFixed(2)}"/>`; });
+  h += `</g>`;
+  let shore = "M-1700,3000 L-1700,286";
+  for (let x = -1700; x <= 3100; x += 60) shore += ` L${x},${(284 + 5 * Math.sin(x / 190) + 3 * Math.sin(x / 71)).toFixed(1)}`;
+  shore += " L3100,3000 Z";
+  const gh = VH - shoreY;
+  h += `<path class="backing" d="${shore}"/><path d="${shore}" fill="url(#dots-near)"/>
+    <mask id="front"><rect x="-1700" y="${284 + gh * 0.35}" width="4800" height="${gh * 0.65}" fill="url(#fade-front)"/></mask>
+    <rect x="-1700" y="${284 + gh * 0.35}" width="4800" height="${gh * 0.65 + 10}" fill="url(#dots-front)" mask="url(#front)"/>
+  </g></g></svg>`;
+  document.body.innerHTML = h;
+  // sprites in px
+  const feet = (shoreY + (VH - shoreY) * (portrait ? 0.36 : 0.50)) * s;
+  const o = Math.max(2, Math.round(1.6 * s));
+  const outline = `drop-shadow(${o}px 0 0 var(--bg)) drop-shadow(-${o}px 0 0 var(--bg)) drop-shadow(0 ${o}px 0 var(--bg)) drop-shadow(0 -${o}px 0 var(--bg))`;
+  const put = (src, cxScene, wUnits, cls, bottomTrim) => {
+    const im = document.createElement("img"); im.src = src; im.className = "sprite " + cls;
+    const w = wUnits * s; im.style.width = w + "px"; im.style.left = ((cxScene + ox) * s - w / 2) + "px";
+    im.style.bottom = (H - feet - bottomTrim * w) + "px"; im.style.filter = outline; document.body.append(im);
+  };
+  const cX = portrait ? Cx - 170 : Cx - 340;
+  put("../../src/assets/brand/creature.png", cX, portrait ? 130 : 150, "", 15 / 440);
+  for (const dx of portrait ? [230, 360] : [560, 760]) put("../../src/assets/brand/strawberry.png", cX + dx, portrait ? 42 : 48, "px", 0);
+}
+
+function plate() {
+  root.classList.add("plate");
+  const L = Math.min(W * 0.88, H * (portrait ? 0.5 : 0.8));
+  const top = portrait ? H * 0.36 : (H - L) / 2;
+  const m = 262, cx = 540, cy = 520;          // roundel
+  const k = 0.5, ky = 0.85;
+  const pts = warp(k, ky, 700).replace(/L(-?[\d.]+),(-?[\d.]+)/g, (q0, x, y) => `L${(+x - 700 + cx).toFixed(1)},${(+y - 284 + cy + 70).toFixed(1)}`);
+  const base = cy + 70;
+  const sky = `M-600,${base + 40} ${pts} L1700,${base + 40} Z`;
+  const sunX = cx + (948 - 700) * k, sunY = base - 150;
+  let h = `<svg viewBox="0 0 1080 1080" style="left:${(W - L) / 2}px;top:${top}px;width:${L}px;height:${L}px;overflow:visible">
+    <defs>
+      <pattern id="p-mtn" width="11" height="11" patternUnits="userSpaceOnUse"><circle class="dot" cx="5.5" cy="5.5" r="2.5"/></pattern>
+      <pattern id="p-gnd" width="11" height="11" patternUnits="userSpaceOnUse"><circle class="dot" cx="5.5" cy="5.5" r="4"/></pattern>
+      <clipPath id="disc"><circle cx="${cx}" cy="${cy}" r="${m}"/></clipPath>
+      <path id="arc" d="M ${cx - 385},${cy} A 385 385 0 0 1 ${cx + 385},${cy}"/>
+    </defs>
+    <text class="arch" text-anchor="middle"><textPath href="#arc" startOffset="50%">CLAUDE COMMUNITY</textPath></text>
+    <g clip-path="url(#disc)">
+      <circle class="psun" cx="${sunX}" cy="${sunY}" r="46"/>
+      <path class="backing" d="${sky}"/><path d="${sky}" fill="url(#p-mtn)"/>
+      <path class="ridge" d="M-600,${base + 40} ${pts}" style="stroke-width:4;stroke:var(--ring)"/>
+      <rect class="backing" x="0" y="${base + 2}" width="1080" height="600"/><rect x="0" y="${base + 2}" width="1080" height="600" fill="url(#p-gnd)"/>
+    </g>
+    <circle class="ring" cx="${cx}" cy="${cy}" r="${m}"/>
+    <text class="name" x="540" y="1010" text-anchor="middle">Cape Town</text>
+  </svg>`;
+  document.body.innerHTML = h;
+}
+
+function stickers() {
+  root.classList.add("stick");
+  const names = ["clawd", "coffee", "heart", "headphones", "wand", "happy", "lightbulb", "skateboard", "vibing", "dizzy", "magnifier", "shiny", "ultrathink"];
+  const dims = { clawd: [924, 750], coffee: [924, 546], dizzy: [924, 636], happy: [924, 750], headphones: [924, 828], heart: [924, 702], lightbulb: [630, 924], magnifier: [924, 834], shiny: [924, 756], skateboard: [918, 924], ultrathink: [1878, 384], vibing: [1446, 384], wand: [924, 480] };
+  const base = Math.min(W, H);
+  const cell = portrait ? W / 2.7 : Math.max(base / 3.4, W / 10);
+  const g = Math.round(cell / 16);
+  let h = `<svg><defs><pattern id="grid" width="${g}" height="${g}" patternUnits="userSpaceOnUse"><circle class="dot" cx="${g / 2}" cy="${g / 2}" r="${g * 0.11}"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/></svg>`;
+  document.body.innerHTML = h;
+  const rowH = cell * 0.86, y0 = portrait ? H * 0.36 : 0;
+  const rows = Math.ceil((H - y0) / rowH) + 1, cols = Math.ceil(W / cell) + 2;
+  const offX = (W - (cols - 1) * cell) / 2, offY = y0 + ((H - y0) - (rows - 1) * rowH) / 2;
+  let n = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const name = names[(c * 5 + r * 3 + (r % 2) * 7) % names.length]; n++;
+    const [iw, ih] = dims[name];
+    const area = cell * cell * (iw / ih > 2.5 ? 0.17 : 0.27);
+    const w = Math.sqrt(area * iw / ih), hh = w * ih / iw;
+    const x = offX + c * cell + (r % 2 ? cell / 2 : 0) - cell / 4 + (rnd() - 0.5) * cell * 0.42;
+    const y = offY + r * rowH + (rnd() - 0.5) * rowH * 0.36;
+    const rot = (rnd() - 0.5) * 30;
+    const im = document.createElement("img"); im.src = `../../src/assets/brand/stickers/${name}.png`; im.className = "sticker";
+    im.style.cssText = `width:${w}px;left:${x - w / 2}px;top:${y - hh / 2}px;transform:rotate(${rot.toFixed(1)}deg);filter:drop-shadow(0 ${cell * 0.012}px ${cell * 0.025}px rgb(0 0 0 / ${theme === "dark" ? 0.55 : 0.22}))`;
+    document.body.append(im);
+  }
+}
+// Only the three known designs can be drawn; anything else falls back to the mountain.
+if (design === "plate") plate();
+else if (design === "stickers") stickers();
+else mountain();
+</script>
+</body>
+</html>
