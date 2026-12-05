@@ -189,7 +189,10 @@ function stickers() {
     document.body.append(im);
   }
 }
-({ mountain, plate, stickers })[design]();
+// Only the three known designs can be drawn; anything else falls back to the mountain.
+if (design === "plate") plate();
+else if (design === "stickers") stickers();
+else mountain();
 </script>
 </body>
 </html>
