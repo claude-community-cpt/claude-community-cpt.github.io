@@ -96,6 +96,22 @@ const hosts = [
   }
 
   {
+    !next && (
+      <section class="section section-coral next" aria-labelledby="next-title">
+        <div class="wrap next-main">
+          <p class="wordmark">Next up</p>
+          <h2 class="display" id="next-title">{SITE.betweenEvents.title}</h2>
+          <p class="lede">{SITE.betweenEvents.text}</p>
+          <p class="actions">
+            <a class="btn btn-solid btn-lg" href="/events/#join">Join the community</a>
+            <a class="textlink" href="/events/#past">See past events</a>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  {
     later.length > 0 && (
       <section class="section" aria-labelledby="later-title">
         <div class="wrap">

@@ -337,6 +337,22 @@ test("a bot that fills the hidden field is not sent anywhere", async ({ page }) 
   expect(posted).toBe(false);
 });
 
+// With an empty calendar, the home page and the Events page say when events
+// return (SITE.betweenEvents in src/lib.ts) and point to the ways to join.
+test("with nothing upcoming, the site says when events return", async ({ page }) => {
+  await page.goto("/events/");
+  if ((await page.locator("#upcoming article").count()) > 0) return;
+  await expect(page.locator("#upcoming .empty")).toContainText("New events are coming");
+
+  await page.goto("/");
+  const next = page.locator("section.next");
+  await expect(next.getByRole("heading", { level: 2 })).toBeVisible();
+  await expect(next).toContainText("New events are coming");
+  await next.getByRole("link", { name: "Join the community" }).click();
+  await expect(page).toHaveURL(/\/events\/#join$/);
+  await expect(page.locator("#join-title")).toBeInViewport();
+});
+
 test("no page ever links to the WhatsApp group itself", async ({ page }) => {
   for (const path of ["/join/", "/events/"]) {
     await page.goto(path);

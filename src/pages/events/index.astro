@@ -36,7 +36,7 @@ const years = [...new Set(past.map((e) => year(e.data.start)))];
       {
         upcoming.length === 0 && (
           <p class="lede empty">
-            Nothing is scheduled right now. <a href={SITE.lumaCalendar} target="_blank" rel="noopener">Follow the Luma calendar</a> to hear first.
+            <strong>{SITE.betweenEvents.title}.</strong> {SITE.betweenEvents.text}
           </p>
         )
       }
@@ -75,10 +75,10 @@ const years = [...new Set(past.map((e) => year(e.data.start)))];
           </article>
         ))
       }
-      <aside class="join" aria-labelledby="join-title">
+      <aside class="join" id="join" aria-labelledby="join-title">
         <div>
           <h3 class="title" id="join-title">Join the community</h3>
-          <p class="muted">More events are coming. Follow along and you will hear about them first.</p>
+          <p class="muted">{upcoming.length ? "More events are coming. Follow along and you will hear about them first." : "Follow along on any of these and you will not miss the next one."}</p>
         </div>
         <ul class="join-links">
           {joinLinks.map((link) => (

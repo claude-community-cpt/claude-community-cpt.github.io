@@ -21,6 +21,15 @@ export const SITE = {
     { name: "Tessa", linkedin: "https://www.linkedin.com/in/tessa-verster/" },
     { name: "Daniel", linkedin: "https://www.linkedin.com/in/daniel-schwartz-3a4654101/" },
   ],
+  /**
+   * Shown in place of the next event while nothing is on the calendar: on the
+   * home page, the Events page and /llms.txt. It hides itself as soon as an
+   * upcoming event is added, so update the words when the year changes.
+   */
+  betweenEvents: {
+    title: "See you in 2027",
+    text: "That's a wrap for 2026. New events are coming in the new year. Join the community and you will hear about them first.",
+  },
   repo: "https://github.com/claude-community-cpt/claude-cape-town-community-site",
 } as const;
 

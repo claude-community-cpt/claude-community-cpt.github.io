@@ -32,7 +32,7 @@ The community is run by volunteer Claude Community Ambassadors. It is not run by
 
 ## Upcoming events
 
-${upcoming.length ? upcoming.map(line).join("\n") : `- [Events](${url("/events/", site)}): Nothing is scheduled right now. New events are listed here first`}
+${upcoming.length ? upcoming.map(line).join("\n") : `- [Events](${url("/events/", site)}): Nothing is scheduled right now. ${SITE.betweenEvents.text} New events are listed here first`}
 
 ## Past events
 
