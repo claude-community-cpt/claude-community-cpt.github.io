@@ -3,7 +3,8 @@ import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Scene from "../components/Scene.astro";
 import EventRow from "../components/EventRow.astro";
-import { SITE, getEvents, day, month, longDate, timeRange, whereLine } from "../lib";
+import YearRoundup from "../components/YearRoundup.astro";
+import { SITE, getEvents, day, month, year, longDate, timeRange, whereLine } from "../lib";
 import tessa from "../assets/hosts/tessa.png";
 import daniel from "../assets/hosts/daniel.jpg";
 import iconMeetup from "../assets/brand/icon-highfive.svg";
@@ -14,6 +15,12 @@ import Sticker from "../components/Sticker.astro";
 
 const { upcoming, past } = await getEvents();
 const [next, ...later] = upcoming;
+
+// The year's round-up (SITE.roundup in src/lib.ts) shows that year's past
+// events, oldest first. The "Thank you" list below keeps the rest.
+const inRoundup = past.filter((e) => year(e.data.start) === SITE.roundup.year).reverse();
+const otherPast = past.filter((e) => !inRoundup.includes(e));
+const venues = new Set(inRoundup.map((e) => e.data.venue.name)).size;
 
 const formats = [
   { icon: iconTalk, name: "Conversations", text: "Open-format discussion. Bring questions, compare workflows, talk through what's working. The lowest-pressure way in." },
@@ -127,6 +134,26 @@ const hosts = [
     )
   }
 
+  {
+    inRoundup.length > 0 && (
+      <section class="section" id="roundup" aria-labelledby="roundup-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="stack">
+              <p class="wordmark">
+                {inRoundup.length} {inRoundup.length === 1 ? "event" : "events"}, {venues} {venues === 1 ? "venue" : "venues"}
+              </p>
+              <h2 class="heading" id="roundup-title">{SITE.roundup.title}</h2>
+              <p class="lede">{SITE.roundup.text}</p>
+            </div>
+            <a class="textlink" href="/events/#past">All past events</a>
+          </div>
+          <YearRoundup events={inRoundup} />
+        </div>
+      </section>
+    )
+  }
+
   <section class="section section-alt" aria-labelledby="formats-title">
     <div class="wrap">
       <div class="section-head">
@@ -168,7 +195,7 @@ const hosts = [
   </section>
 
   {
-    past.length > 0 && (
+    otherPast.length > 0 && (
       <section class="section section-alt" aria-labelledby="past-title">
         <div class="wrap">
           <div class="section-head">
@@ -179,14 +206,14 @@ const hosts = [
             <a class="textlink" href="/events/#past">All past events</a>
           </div>
           <div class="rows">
-            {past.slice(0, 3).map((event) => <EventRow event={event} />)}
+            {otherPast.slice(0, 3).map((event) => <EventRow event={event} />)}
           </div>
         </div>
       </section>
     )
   }
 
-  <section class="section" aria-labelledby="hosts-title">
+  <section class:list={["section", { "section-alt": otherPast.length === 0 }]} aria-labelledby="hosts-title">
     <div class="wrap">
       <div class="section-head">
         <h2 class="heading" id="hosts-title">Your ambassadors</h2>

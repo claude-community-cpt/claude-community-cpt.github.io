@@ -1,0 +1,176 @@
+---
+// One year of events as picture cards, oldest first. Each card is a link to
+// the event's page. An event with photos (the `gallery` field) shows its first
+// photo; one without shows its date until photos are added.
+import { getImage } from "astro:assets";
+import { photosIn } from "../photos";
+import { type EventEntry, day, month } from "../lib";
+
+interface Props {
+  events: EventEntry[];
+}
+const { events } = Astro.props;
+
+const cards = await Promise.all(
+  events.map(async (event) => {
+    const photos = event.data.gallery ? photosIn(event.data.gallery) : [];
+    const cover = photos[0]
+      ? await getImage({ src: photos[0].image, width: 720, height: 540, fit: "cover", format: "webp", quality: 70 })
+      : null;
+    return { event, cover, count: photos.length };
+  }),
+);
+---
+
+<ul class="roundup">
+  {
+    cards.map(({ event, cover, count }) => (
+      <li class="reveal">
+        <a class="tile" href={`/events/${event.id}/`}>
+          <span class:list={["picture", { "no-photo": !cover }]}>
+            {cover ? (
+              <img src={cover.src} alt="" width="720" height="540" loading="lazy" decoding="async" />
+            ) : (
+              <span class="big-date" aria-hidden="true">
+                <b>{Number(day(event.data.start))}</b>
+                <span>{month(event.data.start)}</span>
+              </span>
+            )}
+          </span>
+          <div class="words">
+            <p class="small muted">
+              {Number(day(event.data.start))} {month(event.data.start)}, {event.data.venue.name}
+            </p>
+            <h3 class="title">{event.data.title}</h3>
+            <span class="tags">
+              <span class="pill">{event.data.format}</span>
+              {count > 0 && <span class="small photos">{count} photos</span>}
+            </span>
+          </div>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  /* Three to a row on a wide screen; a last short row stretches to fill. */
+  .roundup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+  .tile {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      translate var(--speed-move) var(--ease-out),
+      box-shadow var(--speed-move) var(--ease-out);
+  }
+  .tile:hover,
+  .tile:focus-visible {
+    translate: 0 -4px;
+    box-shadow:
+      var(--shadow-card),
+      0 0 0 2px var(--coral);
+  }
+  /* One height for every picture, so a wider card in a short row is no taller. */
+  .picture {
+    display: block;
+    height: 13rem;
+    overflow: hidden;
+  }
+  .picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--speed-scene) var(--ease-out);
+  }
+  .tile:hover img {
+    scale: 1.04;
+  }
+  /* No photos yet: the date, large, on the pill tint. */
+  .no-photo {
+    display: grid;
+    place-items: center;
+    background: var(--accent-tint);
+  }
+  .big-date {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+  .big-date b {
+    font: 300 var(--text-display) / 1 var(--font-display);
+  }
+  .big-date span {
+    font: 600 var(--text-body) var(--font-label);
+  }
+  .words {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-5);
+  }
+  .words p,
+  .title {
+    margin: 0;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-1);
+  }
+  .photos {
+    font-weight: 500;
+    color: var(--accent-text);
+  }
+  /* On a phone each event is a short row: picture on the left, words beside it. */
+  @media (max-width: 34rem) {
+    .roundup {
+      gap: var(--space-3);
+    }
+    li {
+      flex-basis: 100%;
+    }
+    .tile {
+      grid-template-rows: none;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+    }
+    .picture {
+      height: auto;
+      min-height: 6.5rem;
+    }
+    .big-date {
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .big-date b {
+      font-size: var(--text-heading);
+    }
+    .big-date span {
+      font-size: var(--text-small);
+    }
+    .words {
+      padding: var(--space-4);
+    }
+  }
+</style>
