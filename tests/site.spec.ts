@@ -239,8 +239,9 @@ test("the full-screen photo view has no accessibility violations", async ({ page
 
 test("past events show a photo strip that leads to the photos", async ({ page }) => {
   await page.goto("/events/");
-  const strip = page.locator("#past a.strip").first();
-  await expect(strip).toHaveAttribute("href", `${eventWithPhotos}#photos`);
+  // More than one past event has photos; follow the strip of the one the photo tests use.
+  const strip = page.locator(`#past a.strip[href="${eventWithPhotos}#photos"]`);
+  await expect(strip).toBeVisible();
   await strip.click();
   await expect(page).toHaveURL(new RegExp(`${eventWithPhotos}#photos$`));
   await expect(page.locator("#photos [data-gallery]")).toBeVisible();
@@ -351,6 +352,23 @@ test("with nothing upcoming, the site says when events return", async ({ page })
   await next.getByRole("link", { name: "Join the community" }).click();
   await expect(page).toHaveURL(/\/events\/#join$/);
   await expect(page.locator("#join-title")).toBeInViewport();
+});
+
+// The year's round-up on the home page (SITE.roundup in src/lib.ts): one card
+// per event, each a link to its page, with a photo where the event has some.
+test("the home page rounds up the year's events as cards that lead to each event", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("#roundup a.tile");
+  if ((await cards.count()) === 0) return;
+  await expect(page.locator("#roundup-title")).toBeVisible();
+  for (const card of await cards.all()) await expect(card).toHaveAttribute("href", /^\/events\/[\w-]+\/$/);
+  await expect(page.locator("#roundup .picture img").first()).toBeVisible();
+  // No event appears twice on the home page.
+  await expect(page.locator("#past-title")).toHaveCount(0);
+
+  const title = (await cards.first().locator("h3").textContent())!.trim();
+  await cards.first().click();
+  await expect(page.locator("h1")).toHaveText(title);
 });
 
 test("no page ever links to the WhatsApp group itself", async ({ page }) => {

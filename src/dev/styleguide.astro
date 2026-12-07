@@ -5,6 +5,7 @@ import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import EventRow from "../components/EventRow.astro";
+import YearRoundup from "../components/YearRoundup.astro";
 import Gallery from "../components/Gallery.astro";
 import Spark from "../components/Spark.astro";
 import Sticker from "../components/Sticker.astro";
@@ -128,6 +129,12 @@ const space = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
       </section>
     )
   }
+
+  <section class="wrap block" aria-labelledby="sg-roundup">
+    <h2 class="heading" id="sg-roundup">Year round-up</h2>
+    <p class="lede">A year of events as picture cards, on the home page. An event with photos shows its first one; one without shows its date.</p>
+    <YearRoundup events={all.slice(0, 3)} />
+  </section>
 
   {
     withPhotos?.data.gallery && (

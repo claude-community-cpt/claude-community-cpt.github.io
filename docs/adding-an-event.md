@@ -85,7 +85,8 @@ galleryAlt:
   first; the build makes the small versions. Describe each one in `galleryAlt`.
   They appear on the event's own page, where a visitor can open one and step
   through the rest, and the first few show beside the event in the past
-  events list. There is no separate gallery page. Photos show in file-name
+  events list. The first photo is also the event's picture in the year's
+  round-up on the home page. There is no separate gallery page. Photos show in file-name
   order, so name them `01.jpg`, `02.jpg` and so on, best ones first.
 
 Once an event has ended, remove `status` and `luma.label` from its file; they

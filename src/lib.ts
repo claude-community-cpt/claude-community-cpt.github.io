@@ -30,6 +30,15 @@ export const SITE = {
     title: "See you in 2027",
     text: "That's a wrap for 2026. New events are coming in the new year. Join the community and you will hear about them first.",
   },
+  /**
+   * The year's round-up on the home page: every past event of that year as a
+   * picture card. Change the year and the words each January.
+   */
+  roundup: {
+    year: "2026",
+    title: "2026 in Cape Town",
+    text: "Our first year, from the first meetup in August to coffee in December. Thank you to everyone who came.",
+  },
   repo: "https://github.com/claude-community-cpt/claude-cape-town-community-site",
 } as const;
 
