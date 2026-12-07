@@ -239,8 +239,9 @@ test("the full-screen photo view has no accessibility violations", async ({ page
 
 test("past events show a photo strip that leads to the photos", async ({ page }) => {
   await page.goto("/events/");
-  const strip = page.locator("#past a.strip").first();
-  await expect(strip).toHaveAttribute("href", `${eventWithPhotos}#photos`);
+  // More than one past event has photos; follow the strip of the one the photo tests use.
+  const strip = page.locator(`#past a.strip[href="${eventWithPhotos}#photos"]`);
+  await expect(strip).toBeVisible();
   await strip.click();
   await expect(page).toHaveURL(new RegExp(`${eventWithPhotos}#photos$`));
   await expect(page.locator("#photos [data-gallery]")).toBeVisible();
