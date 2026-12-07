@@ -104,8 +104,8 @@ A Saturday morning of table conversations. No laptops, no talks. The room picks 
 Doors open at 09:00 and we wrap up by 13:00. Register on Luma; the full details are on the event page there.
 ```
 
-That is the real file for the 5 December 2026 Claude & Coffee, and the
-pattern to copy.
+That was the file for the 5 December 2026 Claude & Coffee while it was
+upcoming, and it is the pattern to copy.
 
 - `summary` is one or two sentences, 260 characters at most, in quotes. It
   shows on cards, in search results and in link previews.
