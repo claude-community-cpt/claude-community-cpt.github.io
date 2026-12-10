@@ -24,7 +24,11 @@ for (const [formId, config] of Object.entries(GOOGLE_FORMS)) {
       if (value(form, field)) body.append(`entry.${entry}`, value(form, field));
     }
     // no-cors: the reply cannot be read, so only a network failure counts as an error.
-    await fetch(`https://docs.google.com/forms/d/e/${config.id}/formResponse`, { method: "POST", mode: "no-cors", body });
+    // The address is joined with new URL() so that no piece of it starts with
+    // "/formResponse". Google reads paths like that out of scripts, tries them
+    // on this site, and reports claudecapetown.com/formResponse as not found.
+    const action = new URL("formResponse", `https://docs.google.com/forms/d/e/${config.id}/`);
+    await fetch(action, { method: "POST", mode: "no-cors", body });
   };
 }
 
