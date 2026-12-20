@@ -96,9 +96,16 @@ If you add a form, list what it collects on the [privacy notice](src/pages/priva
   site's own files, Luma frames and Google Forms. If you add another
   outside service, add it there or the browser will block it.
 - GitHub Actions are pinned to exact commits. Renovate keeps them and the
-  npm packages current: routine updates arrive as one pull request a week and
-  merge by themselves once every check passes; major updates and security
-  fixes wait for a person. The rules are in `renovate.json`.
+  npm packages current. On Monday mornings it opens at most three pull
+  requests: npm packages, GitHub Actions, and a refresh of the lock file.
+  Minor and patch updates merge by themselves once every check passes; major
+  updates wait for a person, in one pull request per group. Security fixes
+  do not wait for Monday. The rules are in `renovate.json`.
+- If the checks, the deploy or the live-site QA fail on `main`, the deploy
+  workflow opens an issue called "Checks or deploy are failing on main" and
+  closes it when `main` passes again. The live site keeps the last good
+  version in the meantime. If an automatic update caused it, revert that pull
+  request and add a test that would have caught it.
 - CodeQL (`.github/workflows/codeql.yml`) scans the code and the workflows on
   every pull request.
 - `.github/workflows/security.yml` stops a pull request that adds a package
