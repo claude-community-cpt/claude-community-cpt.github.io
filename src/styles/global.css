@@ -532,23 +532,14 @@ button.sticker {
   border-radius: var(--radius-md);
   background: var(--bg-alt);
 }
-.is-past .luma {
-  height: 840px;
-}
 @container (min-width: 30rem) {
   .luma {
     height: 880px;
-  }
-  .is-past .luma {
-    height: 720px;
   }
 }
 @container (min-width: 48rem) {
   .luma {
     height: 620px;
-  }
-  .is-past .luma {
-    height: 480px;
   }
 }
 

@@ -7,7 +7,7 @@ database, and it stores no secrets.
 ## Reporting a problem
 
 Please report security problems privately through
-[GitHub's private vulnerability reporting](https://github.com/claude-community-cpt/claude-cape-town-community-site/security/advisories/new),
+[GitHub's private vulnerability reporting](https://github.com/claude-community-cpt/claude-community-cpt.github.io/security/advisories/new),
 not in a public issue. We are volunteers and aim to reply within a week.
 
 Useful things to include: the page or file affected, what you expected, what

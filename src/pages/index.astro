@@ -10,6 +10,7 @@ import daniel from "../assets/hosts/daniel.jpg";
 import iconMeetup from "../assets/brand/icon-highfive.svg";
 import iconTalk from "../assets/brand/icon-conversation.svg";
 import iconLab from "../assets/brand/icon-impactlab.svg";
+import iconBuild from "../assets/brand/icon-buildday.svg";
 import globe from "../assets/brand/globe-doodle.png";
 import Sticker from "../components/Sticker.astro";
 
@@ -26,6 +27,7 @@ const formats = [
   { icon: iconTalk, name: "Conversations", text: "Open-format discussion. Bring questions, compare workflows, talk through what's working. The lowest-pressure way in." },
   { icon: iconMeetup, name: "Meetups", text: "Talks, demos, and networking. See what Cape Town builders are shipping with Claude, then go meet them." },
   { icon: globe, name: "Workshops", text: "Laptops open, hands on keyboards. Learn by building and leave with something working." },
+  { icon: iconBuild, name: "Build Days", text: "A whole morning to build. Bring an idea, pair up, and show what you made before you leave." },
   { icon: iconLab, name: "Impact Labs", text: "Working sessions that point Claude at real community problems. Ship something that matters in an afternoon." },
 ];
 
@@ -158,7 +160,7 @@ const hosts = [
     <div class="wrap">
       <div class="section-head">
         <div class="stack">
-          <h2 class="heading" id="formats-title">Four ways we gather</h2>
+          <h2 class="heading" id="formats-title">Five ways we gather</h2>
           <p class="lede">Pick the one that suits you. Every event is free and open to everyone.</p>
         </div>
       </div>
@@ -387,7 +389,8 @@ const hosts = [
   /* ── Formats ── */
   .formats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    /* Narrow enough that all five sit on one row on a laptop. */
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     gap: clamp(1.5rem, 3vw, 2.5rem);
     margin: 0;
     padding: 0;
