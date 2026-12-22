@@ -1,0 +1,12 @@
+/* Pages cross-fade into each other in browsers that support it. This one rule
+   is its own tiny file so it is ready before the page is first drawn; in with
+   the other styles it often arrived too late and the move was skipped. How
+   the parts move is in src/styles/global.css. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

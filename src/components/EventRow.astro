@@ -15,8 +15,8 @@ const Title = `h${level}` as "h2" | "h3";
 const href = `/events/${event.id}/`;
 ---
 
-<article class:list={["event-row", { "is-past": past }]}>
-  <div class:list={["date-chip", { "is-past": past }]} aria-hidden="true">
+<article class:list={["event-row", { "is-past": past }]} data-event={event.id}>
+  <div class:list={["date-chip", { "is-past": past }]} data-part="date" aria-hidden="true">
     <b>{day(data.start)}</b><span>{month(data.start)}</span>
   </div>
   <div class="body">
@@ -24,7 +24,7 @@ const href = `/events/${event.id}/`;
       <p class="when small muted">
         <time datetime={data.start.toISOString()}>{longDate(data.start)}</time>{!past && `, ${timeRange(event)}`}
       </p>
-      <Title class="title"><a href={href}>{data.title}</a></Title>
+      <Title class="title" data-part="title"><a href={href}>{data.title}</a></Title>
       <p class="summary muted">{data.summary}</p>
     </div>
     <div class="meta">

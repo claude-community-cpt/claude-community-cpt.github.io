@@ -1,4 +1,4 @@
-// A small surprise: click a sticker and it spins.
+// A small surprise: click a sticker and it flips.
 //
 // A sticker with moods (see Sticker.astro) changes as it is clicked: the first
 // click tickles it into its second picture, more clicks spin it into its last

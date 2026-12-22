@@ -63,6 +63,8 @@ test("head has the SEO and security tags", async ({ page }) => {
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://claudecapetown.com/og.png");
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
   expect(csp).toContain("script-src 'self'");
+  expect(csp).toContain("default-src 'none'");
+  expect(csp).toContain("require-trusted-types-for 'script'");
   expect(csp).not.toContain("unsafe-inline");
 });
 
@@ -463,4 +465,113 @@ test("with reduced motion Clawd still strolls along the shore", async ({ page })
   await clawd.scrollIntoViewIfNeeded();
   const start = (await clawd.boundingBox())!.x;
   await expect.poll(async () => (await clawd.boundingBox())!.x, { timeout: 5000 }).toBeGreaterThan(start + 5);
+});
+
+/** Opens the home page with the 3D mountain on, even on a computer without a graphics chip. */
+async function open3d(page: Page) {
+  await page.addInitScript(() => Object.assign(window, { force3d: true }));
+  await page.goto("/");
+  await expect(page.locator("[data-scene]")).toHaveClass(/is-3d/, { timeout: 15_000 });
+  return page.locator("[data-scene]");
+}
+
+test("the 3D mountain takes over, turns when dragged, and still takes a click", async ({ page, isMobile }) => {
+  const errors = watchConsole(page);
+  const scene = await open3d(page);
+  await expect(scene.locator("canvas")).toBeVisible();
+  const box = (await scene.boundingBox())!;
+  const view = page.viewportSize()!;
+  const [x, y] = [box.x + box.width * 0.6, Math.min(view.height, box.y + box.height) - 150];
+  const before = await scene.locator(".berry").count();
+  if (!isMobile) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 40, y, { steps: 3 });
+    await expect(scene).toHaveClass(/is-held/);
+    await page.mouse.up();
+    await expect(scene).not.toHaveClass(/is-held/);
+    // A drag is not a click: no strawberry.
+    await expect(scene.locator(".berry")).toHaveCount(before);
+  }
+  await page.mouse.click(x, y);
+  await expect(scene.locator(".berry")).toHaveCount(before + 1);
+  expect(errors).toEqual([]);
+});
+
+test("the mountain can be paused, and played again", async ({ page }) => {
+  await page.goto("/");
+  const clawd = page.locator("[data-clawd]");
+  const button = page.getByRole("button", { name: "Pause" });
+  await button.click();
+  const at = (await clawd.boundingBox())!.x;
+  await page.waitForTimeout(700);
+  expect((await clawd.boundingBox())!.x).toBe(at);
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect.poll(async () => (await clawd.boundingBox())!.x, { timeout: 5000 }).not.toBe(at);
+});
+
+test("without 3D graphics the flat mountain stays", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  const errors = watchConsole(page);
+  await page.goto("/");
+  await page.waitForTimeout(1500);
+  const scene = page.locator("[data-scene]");
+  await expect(scene).not.toHaveClass(/is-3d/);
+  await expect(scene.locator("canvas")).toHaveCSS("opacity", "0");
+  await expect(scene.locator("[data-clawd]")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("things that move with scrolling really do", async ({ page }) => {
+  await page.goto("/");
+  const works = await page.evaluate(() => CSS.supports("animation-timeline: view()"));
+  test.skip(!works, "this browser has no scroll animations");
+  const names = await page.evaluate(() => [...document.querySelectorAll(".reveal, .calendar .old")].map((el) => getComputedStyle(el).animationName));
+  expect(names.length).toBeGreaterThan(0);
+  expect(names).not.toContain("none");
+});
+
+test("an event's title travels from its card to its page", async ({ page }) => {
+  await page.addInitScript(() => {
+    addEventListener("pagereveal", (event) => {
+      const move = (event as Event & { viewTransition?: { ready: Promise<void> } }).viewTransition;
+      void move?.ready.then(() => {
+        const parts = document.getAnimations().map((a) => (a.effect as KeyframeEffect).pseudoElement);
+        document.documentElement.dataset.moved = parts.join(" ");
+      });
+    });
+  });
+  await page.goto("/events/");
+  const works = await page.evaluate(() => "onpagereveal" in window);
+  test.skip(!works, "this browser has no moves between pages");
+  await page.locator("#past article h3 a").first().click();
+  await expect(page.locator("html")).toHaveAttribute("data-moved", /group\(event-title\)/);
+});
+
+test("an event page leads on to the events around it", async ({ page }) => {
+  await page.goto(eventWithPhotos);
+  await expect(page.locator("a.cover")).toHaveAttribute("href", "#photos");
+  const later = page.getByRole("navigation", { name: "Other events" }).getByRole("link", { name: /Later event/ });
+  const title = await later.locator(".title").textContent();
+  await later.click();
+  await expect(page.locator("h1")).toHaveText(title!);
+});
+
+test("the Downloads page points out the wallpaper size for this screen", async ({ browser }) => {
+  for (const [screen, touch, size] of [
+    [{ width: 390, height: 844 }, true, "1440x3200"],
+    [{ width: 1728, height: 1117 }, false, "3456x2234"],
+    [{ width: 3440, height: 1440 }, false, "3440x1440"],
+  ] as const) {
+    const page = await browser.newPage({ screen, viewport: { width: screen.width, height: 800 }, hasTouch: touch, isMobile: touch, userAgent: "test" });
+    await page.goto("/downloads/");
+    await expect(page.locator("[data-fit-note]")).toBeVisible();
+    // One per picture, and nothing taken away.
+    const pictures = await page.locator(".versions > li").count();
+    await expect(page.locator("[data-fit]")).toHaveCount(pictures);
+    await expect(page.locator(`[data-fit][data-size="${size}"]`)).toHaveCount(pictures);
+    await page.close();
+  }
 });

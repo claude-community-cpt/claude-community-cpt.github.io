@@ -104,6 +104,9 @@
   --speed-quick: 140ms;
   --speed-move: 420ms;
   --speed-scene: 900ms;
+  /* For `animation-timeline`. Written as a token because the build squeezes a
+     plain view() into the `animation` shorthand, which browsers then ignore. */
+  --on-scroll: view();
 }
 
 :root[data-theme="light"] {

@@ -2,14 +2,23 @@
 // The hero scene: Table Mountain in the brand's dither texture. The sun comes up
 // in the nek beside Lion's Head, the cable cars run, clouds and birds cross the
 // sky, and at night the moon, stars and city lights come out. Clawd walks the
-// foreshore eating strawberries: click or tap anywhere to drop another, or poke
+// beach eating strawberries: click or tap anywhere to drop another, or poke
 // Clawd to make him jump. Purely decorative, so hidden from screen readers.
+//
+// There are two versions. The drawing below shows at once, everywhere. On a
+// device with a graphics chip the 3D view (src/scripts/scene/) then takes its
+// place: the real shape of the mountain, which you can drag to look around.
 import { getImage } from "astro:assets";
+import { readPixelArt } from "../voxels";
 import creature from "../assets/brand/creature.png";
 import strawberry from "../assets/brand/strawberry.png";
 
 const creatureImg = await getImage({ src: creature, width: 240, format: "webp", quality: 90 });
 const berryImg = await getImage({ src: strawberry, format: "png" });
+
+// The same two pictures, read pixel by pixel for the 3D view to build from.
+const clawdPixels = JSON.stringify(await readPixelArt("src/assets/brand/creature.png", 15, { x: 13, y: 0 }));
+const berryPixels = JSON.stringify(await readPixelArt("src/assets/brand/strawberry.png", 3));
 
 // Devil's Peak, the flat top, Kloof Nek, Lion's Head, Signal Hill.
 const skyline =
@@ -110,9 +119,14 @@ const lights = [150, 236, 318, 392, 470, 520, 598, 660, 742, 806, 880, 968, 1042
     </g>
   </svg>
 
+  <canvas class="view" aria-hidden="true" data-canvas data-clawd-pixels={clawdPixels} data-berry-pixels={berryPixels}></canvas>
+
+  <div class="captions">
   <a class="caption nowplaying" href="https://www.youtube.com/watch?v=tRsQsTMvPNg" target="_blank" rel="noopener">
     <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>♪ Claude radio
   </a>
+  <button class="caption pause" type="button" data-pause hidden>Pause</button>
+  </div>
   <div class="ground" aria-hidden="true" data-ground data-berry={berryImg.src}>
     <img class="berry" src={berryImg.src} alt="" width="34" height="37" data-x="14" />
     <img class="berry" src={berryImg.src} alt="" width="34" height="37" data-x="40" />
@@ -126,199 +140,52 @@ const lights = [150, 236, 318, 392, 470, 520, 598, 660, 742, 806, 880, 968, 1042
 </div>
 
 <script>
-  const scene = document.querySelector<HTMLElement>("[data-scene]");
-  const ground = scene?.querySelector<HTMLElement>("[data-ground]");
-  const clawd = scene?.querySelector<HTMLElement>("[data-clawd]");
-  const creature = scene?.querySelector<HTMLElement>("[data-creature]");
-  const speech = scene?.querySelector<HTMLElement>("[data-say]");
-  const bubble = scene?.querySelector<HTMLElement>("[data-bubble]");
-  // With "reduce motion" on, Clawd still strolls and eats, since a small slow
-  // walk is the point of the scene, but nothing bobs, jumps, flips, bursts or
-  // leans, and the stylesheet stops the sky's animations.
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const touch = window.matchMedia("(hover: none)").matches;
-
-  if (scene && ground && clawd && creature && speech && bubble) {
-    type Berry = { el: HTMLElement; x: number; eaten: boolean; extra: boolean };
-    const berries: Berry[] = [...ground.querySelectorAll<HTMLElement>(".berry")].map((el) => ({
-      el,
-      x: Number(el.dataset.x),
-      eaten: false,
-      extra: false,
-    }));
-    const place = (b: Berry) => (b.el.style.left = `${b.x}%`);
-    berries.forEach(place);
-
-    let x = 4; // Clawd's position, percent of the ground width
-    let dir = 1;
-    let pauseUntil = 0;
-    let last = performance.now();
-    let jumpAt = -1;
-    let eaten = 0;
-    let quiet: number | undefined;
-
-    const JUMP_MS = 560;
-
-    function say(words: string, ms = 1500) {
-      bubble!.textContent = words;
-      bubble!.classList.add("is-on");
-      window.clearTimeout(quiet);
-      quiet = window.setTimeout(() => bubble!.classList.remove("is-on"), ms);
-    }
-
-    function once(el: HTMLElement, animation: string) {
-      el.classList.remove(animation);
-      void el.offsetWidth; // restart the animation if it is already running
-      el.classList.add(animation);
-    }
-
-    function jump(now: number, flip = false) {
-      if (still) return;
-      if (jumpAt < 0) jumpAt = now;
-      if (flip) once(creature!, "is-flipping");
-    }
-
-    // A few crumbs fly out where a strawberry was eaten.
-    function crumbs(at: number) {
-      if (still) return;
-      for (let i = 0; i < 7; i++) {
-        const el = document.createElement("i");
-        el.className = i % 3 === 0 ? "crumb crumb-leaf" : "crumb";
-        el.style.left = `${at}%`;
-        el.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 90)}px`);
-        el.style.setProperty("--dy", `${Math.round(-24 - Math.random() * 56)}px`);
-        el.addEventListener("animationend", () => el.remove());
-        ground!.append(el);
-      }
-    }
-
-    function nearest(): Berry | undefined {
-      return berries.filter((b) => !b.eaten).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
-    }
-
-    function draw(now: number) {
-      const width = ground!.clientWidth - clawd!.clientWidth;
-      const left = (x / 100) * width;
-      let lift = still || now < pauseUntil ? 0 : Math.abs(Math.sin(now / 130)) * -4;
-      if (jumpAt >= 0) {
-        const t = (now - jumpAt) / JUMP_MS;
-        if (t >= 1) jumpAt = -1;
-        else lift = -Math.sin(Math.PI * t) * clawd!.clientHeight * 0.75;
-      }
-      // Only the outer boxes are moved here; turning, chomping and flipping
-      // are CSS on the elements inside, so they happen in place.
-      clawd!.style.transform = `translate(${left}px, ${lift}px)`;
-      clawd!.dataset.facing = dir > 0 ? "right" : "left";
-      speech!.style.transform = `translate(${left + clawd!.clientWidth / 2}px, ${lift}px)`;
-    }
-
-    function tick(now: number) {
-      const dt = Math.min(50, now - last) / 1000;
-      last = now;
-      if (now > pauseUntil) {
-        const target = nearest();
-        if (!target) {
-          // All eaten: the first four grow back, extras are cleared away.
-          for (const b of berries.splice(0)) {
-            if (b.extra) b.el.remove();
-            else {
-              b.eaten = false;
-              b.el.classList.remove("is-eaten");
-              berries.push(b);
-            }
-          }
-          pauseUntil = now + 1600;
-        } else {
-          const gap = target.x - x;
-          dir = gap >= 0 ? 1 : -1;
-          // Clawd hurries for a strawberry somebody just dropped.
-          x += dir * (target.extra ? 17 : 9) * dt;
-          if (Math.abs(gap) < 1.2) {
-            target.eaten = true;
-            target.el.classList.add("is-eaten");
-            crumbs(target.x);
-            once(creature!, "is-chomping");
-            eaten += 1;
-            pauseUntil = now + 900;
-            if (eaten % 5 === 0) {
-              jump(now, true);
-              say("yum!");
-            } else if (!nearest()) {
-              say(touch ? "tap for more" : "click for more", 2200);
-              pauseUntil = now + 2400;
-            } else if (eaten % 2 === 0) {
-              say("nom");
-            }
-          }
-        }
-      }
-      draw(now);
-      requestAnimationFrame(tick);
-    }
-
-    // Click or tap anywhere in the scene: on Clawd he jumps, anywhere else a
-    // strawberry drops to the ground below.
-    scene.addEventListener("pointerdown", (event) => {
-      if ((event.target as HTMLElement).closest("a")) return;
-      const box = ground.getBoundingClientRect();
-      const body = creature.getBoundingClientRect();
-      const onClawd =
-        event.clientX > body.left - 8 && event.clientX < body.right + 8 && event.clientY > body.top - 8 && event.clientY < body.bottom + 8;
-      if (onClawd) {
-        jump(performance.now(), true);
-        say(["hey!", "boing", "wheee"][Math.floor(Math.random() * 3)]);
-        return;
-      }
-      if (berries.filter((b) => b.extra && !b.eaten).length >= 8) return;
-      const el = document.createElement("img");
-      el.className = "berry is-dropped";
-      el.src = ground.dataset.berry!;
-      el.alt = "";
-      el.width = 34;
-      el.height = 37;
-      const berry: Berry = {
-        el,
-        x: Math.max(2, Math.min(96, ((event.clientX - box.left) / box.width) * 100)),
-        eaten: false,
-        extra: true,
-      };
-      place(berry);
-      ground.append(el);
-      berries.push(berry);
-    });
-
-    // The sky, the mountain and the shore shift a little as the pointer moves.
-    if (!still && !touch) {
-      scene.addEventListener("pointermove", (event) => {
-        const box = scene.getBoundingClientRect();
-        scene.style.setProperty("--lean", (((event.clientX - box.left) / box.width - 0.5) * 2).toFixed(3));
-      });
-      scene.addEventListener("pointerleave", () => scene.style.setProperty("--lean", "0"));
-    }
-
-    creature.addEventListener("animationend", () => creature.classList.remove("is-chomping", "is-flipping"));
-
-    requestAnimationFrame(tick);
-    window.setTimeout(() => say(touch ? "tap to feed me" : "click to feed me", 2600), 3200);
-  }
+  import "../scripts/scene/play";
 </script>
 
 <style>
+  /* The scene fills the hero, behind the greeting. */
   .scene {
-    position: relative;
-    height: clamp(14rem, 28vw, 25rem);
-    margin-top: clamp(1rem, 3vw, 2.5rem);
+    position: absolute;
+    inset: 0;
     overflow: hidden;
     cursor: copy;
-    touch-action: manipulation;
+    /* Sideways drags turn the view; up and down still scroll the page. */
+    touch-action: pan-y pinch-zoom;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
   }
   .mountain {
     position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: clamp(14rem, 28vw, 25rem);
+  }
+  .view {
+    position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    opacity: 0;
+    transition: opacity var(--speed-scene) ease;
+  }
+  /* The 3D view is ready: it takes over from the drawing. */
+  .is-3d {
+    cursor: grab;
+  }
+  .is-3d.is-held {
+    cursor: grabbing;
+  }
+  .is-3d .view {
+    opacity: 1;
+  }
+  .is-3d .mountain,
+  .is-3d .clawd,
+  .is-3d :global(.berry) {
+    visibility: hidden;
+  }
+  .is-paused :is(.mountain, .bars) :global(*) {
+    animation-play-state: paused;
   }
   .dot {
     fill: var(--dither);
@@ -522,11 +389,30 @@ const lights = [150, 236, 318, 392, 470, 520, 598, 660, 742, 806, 880, 968, 1042
     }
   }
 
-  .nowplaying {
+  .captions {
     position: absolute;
-    top: 0;
     right: var(--gutter);
+    top: var(--space-4);
     z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    color: var(--text-muted);
+  }
+  .captions .caption {
+    color: inherit;
+  }
+  .pause {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .pause:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+  .nowplaying {
     display: inline-flex;
     align-items: center;
     gap: 0.5em;

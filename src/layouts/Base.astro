@@ -58,10 +58,12 @@ const website = {
 
 /* Content Security Policy. GitHub Pages cannot send response headers, so the
    policy lives in a meta tag. It allows only what the site uses:
-   its own files, Luma event frames, and the two form services.
+   its own files, Luma event frames, and the form service. Everything not
+   listed is refused. The last lines stop a script from ever turning a piece
+   of text into page code, and send any plain http link over https.
    If you add a new outside service, add its address here. */
 const csp = [
-  "default-src 'self'",
+  "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
@@ -69,8 +71,10 @@ const csp = [
   "frame-src https://luma.com https://lu.ma",
   "connect-src 'self' https://docs.google.com",
   "form-action 'self'",
-  "base-uri 'self'",
+  "base-uri 'none'",
   "object-src 'none'",
+  "manifest-src 'self'",
+  "require-trusted-types-for 'script'",
   "upgrade-insecure-requests",
 ].join("; ");
 ---
@@ -117,6 +121,7 @@ const csp = [
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href="/fonts/AnthropicSerifDisplay-Light.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/AnthropicSansDisplay-Semibold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/moves.css" />
     <script is:inline src="/theme.js"></script>
     {[organisation, ...(isHome ? [website] : []), ...schema].map((item) => <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />)}
   </head>
