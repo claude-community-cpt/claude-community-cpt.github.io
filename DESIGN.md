@@ -131,13 +131,15 @@ characters (`max-width: var(--measure)`).
 | Card | `<div class="card">` for forms and host cards. Do not put cards inside cards. |
 | Field | `<label class="field"><span class="field-label">…</span><input class="field-input"></label>` |
 | Two-column row | `<section class="split">` with a heading first and its content second: a narrow column for the heading, a wide one for the content, stacking on phones. Add `split-frame` when the content is the Luma frame. The privacy notice, event pages and upcoming events all use it, so their edges line up. |
-| Sticker | `<Sticker name="coffee" width={160} />`, or `sticker="coffee"` on `PageHead`. The Clawd stickers live in `src/assets/brand/stickers/` and the name is the file name. Clicking one spins it. Set `--tilt` between -8deg and 8deg. They are there for fun: one or two per page, never on top of text. |
+| Sticker | `<Sticker name="coffee" width={160} />`, or `sticker="coffee"` on `PageHead`. The Clawd stickers live in `src/assets/brand/stickers/` and the name is the file name. It leans towards the pointer, and clicking flips it like a coin. Set `--tilt` between -8deg and 8deg. They are there for fun: one or two per page, never on top of text. |
 | Spark | `<Spark size={24} />`. Takes the current text colour. |
 | Event row | `<EventRow event={event} />`. Built from an event file. |
 | Luma embed | `<LumaEmbed embedId="evt-…" title="…" />`. Rendered for upcoming events automatically. |
 | Gallery | `<Gallery folder="2026-08-27-claude-kickoff-build" />`. The photos of one event, shown on its page. A photo opens a full-screen view with previous and next arrows, arrow keys, swipe and a counter. |
 | Photo strip | `<PhotoStrip folder="…" href="…" label="…" />`. The first few photos as one link. Past event rows add it automatically. |
 | Year round-up | `<YearRoundup events={events} />`. One year of past events as picture cards on the home page, each a link to its event page. The first photo in the event's gallery is the picture; without photos the card shows the date. The year and the words are `SITE.roundup` in `src/lib.ts`. |
+| Year calendar | `<YearCalendar from="2026" to="2027" />`. A tear-off calendar beside the "Next up" words while nothing is on. The old year tears off as the visitor scrolls past. The years are `SITE.betweenEvents.years` in `src/lib.ts`. For coral sections. |
+| Lean | Add `class="leans"` and `data-tilt="6"` to a card that is a link, and it leans up to that many degrees towards a mouse. Import `src/scripts/tilt.ts` in the component. For picture cards and tickets, not for text or forms. |
 | Page head | `<PageHead title="…" lede="…" />` at the top of every page except home. |
 
 ## Illustration
@@ -151,24 +153,52 @@ and never redraw them.
 3. **Dither texture**: fields of small dots, as in the Table Mountain scene on
    the home page.
 
-There is no icon set. Use words, or a plain text glyph (the theme switch is "◐").
+There is no icon set. Use words, or a plain text glyph. The theme
+switch is a half-filled circle drawn in CSS, because the "◐" character looks
+different on every device.
 
 ## Motion
 
 Motion is for delight in one place and feedback everywhere else.
 
-- **The one big moment** is the home page hero: the greeting rises, the
-  mountain fades up, the creature walks. Do not add a second showpiece.
+- **The one big moment** is the home page hero: the greeting rises, and Table
+  Mountain grows out of the bay in 3D. Do not add a second showpiece. See
+  "The mountain" below.
 - **Feedback**: buttons press down 1px, underlines draw in, chips and tiles
   straighten on hover. Use `--speed-quick` (140ms) or `--speed-move` (420ms)
   with `--ease-out`. No bounces.
 - **Scroll**: add `class="reveal"` to list items that should rise in as they
   appear. Use it for lists, not for every block.
 - **Pages** cross-fade into each other, and the theme switch wipes outward
-  from the button.
+  from the button. Between a list and an event's page, the date, title and
+  photo travel from the card to their new place. A new kind of event card
+  joins in with `data-event={event.id}` on the card and `data-part="date"`,
+  `"title"` or `"photo"` on its parts.
+- For an animation tied to scrolling, use
+  `animation-timeline: var(--on-scroll)`, not `view()`. The token's comment in
+  `tokens.css` says why.
 - Everything stops for visitors who ask their device to reduce motion. This is
   handled globally; if you write a JavaScript animation, check
   `prefers-reduced-motion` yourself.
+
+### The mountain
+
+The hero is the real Table Mountain, from satellite height measurements, seen
+from across Table Bay and drawn in the site's dots.
+
+- **Drag** turns the view, **scrolling** climbs over it, a **click** drops a
+  strawberry, and the theme switch turns day into night with the city lit.
+- It is drawn in `--text`, `--bg` and `--coral` only, so it follows the theme.
+- Nothing in it may sit behind the greeting, and no cloud may sit on the mountain.
+- It is an extra, not a need. The page loads first; the 3D (about 40 KB with
+  its map) comes after, only where there is a graphics chip and data saving is
+  off. Everyone else gets the flat drawing in `src/components/Scene.astro`,
+  which must keep working on its own. A device that cannot keep up goes back
+  to it by itself.
+- It stops when it is off the screen or when the visitor presses Pause, and
+  holds still with reduced motion.
+- No 3D library. The code is in `src/scripts/scene/`: `play.ts` is what
+  happens, `world.ts` is what is drawn, `shaders.ts` is how.
 
 ## Accessibility checklist for a new page
 

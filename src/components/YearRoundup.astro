@@ -26,8 +26,8 @@ const cards = await Promise.all(
   {
     cards.map(({ event, cover, count }) => (
       <li class="reveal">
-        <a class="tile" href={`/events/${event.id}/`}>
-          <span class:list={["picture", { "no-photo": !cover }]}>
+        <a class="tile leans" href={`/events/${event.id}/`} data-event={event.id} data-tilt="5">
+          <span class:list={["picture", { "no-photo": !cover }]} data-part={cover ? "photo" : "date"}>
             {cover ? (
               <img src={cover.src} alt="" width="720" height="540" loading="lazy" decoding="async" />
             ) : (
@@ -41,7 +41,7 @@ const cards = await Promise.all(
             <p class="small muted">
               {Number(day(event.data.start))} {month(event.data.start)}, {event.data.venue.name}
             </p>
-            <h3 class="title">{event.data.title}</h3>
+            <h3 class="title" data-part="title">{event.data.title}</h3>
             <span class="tags">
               <span class="pill">{event.data.format}</span>
               {count > 0 && <span class="small photos">{count} photos</span>}
@@ -52,6 +52,10 @@ const cards = await Promise.all(
     ))
   }
 </ul>
+
+<script>
+  import "../scripts/tilt";
+</script>
 
 <style>
   /* Three to a row on a wide screen; a last short row stretches to fill. */
@@ -78,6 +82,7 @@ const cards = await Promise.all(
     color: var(--text);
     text-decoration: none;
     transition:
+      transform var(--speed-move) var(--ease-out),
       translate var(--speed-move) var(--ease-out),
       box-shadow var(--speed-move) var(--ease-out);
   }

@@ -1,5 +1,6 @@
 ---
-// A Clawd sticker. Click it and it spins. The pictures live in
+// A Clawd sticker. It leans towards the pointer; click it and it flips like a
+// coin. The pictures live in
 // src/assets/brand/stickers/ and are picked by file name.
 //
 // Give `moods` a list of names and Clawd changes as he is clicked: the first
@@ -31,6 +32,7 @@ for (const n of names) {
   class:list={["sticker", className, { "has-moods": moods.length > 0 }]}
   type="button"
   data-spin
+  data-tilt="16"
   data-mood={moods.length > 0 ? "0" : undefined}
   aria-label={moods.length > 0 ? "Tickle Clawd" : "Spin the sticker"}
 >
@@ -43,4 +45,5 @@ for (const n of names) {
 
 <script>
   import "../scripts/stickers";
+  import "../scripts/tilt";
 </script>

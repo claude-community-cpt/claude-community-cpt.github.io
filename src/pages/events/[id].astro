@@ -3,22 +3,36 @@ import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import LumaEmbed from "../../components/LumaEmbed.astro";
 import Gallery from "../../components/Gallery.astro";
+import { getImage } from "astro:assets";
+import { photosIn } from "../../photos";
 import { getEvents, endOf, day, month, longDate, timeRange, whereLine, eventSchema, shareImage, shareText, type EventEntry } from "../../lib";
 
 export async function getStaticPaths() {
   const { all } = await getEvents();
-  return all.map((event) => ({ params: { id: event.id }, props: { event } }));
+  return all.map((event, i) => ({ params: { id: event.id }, props: { event, earlier: all[i - 1], later: all[i + 1] } }));
 }
 
 interface Props {
   event: EventEntry;
+  /** The events on either side of this one, for the links at the foot of the page. */
+  earlier?: EventEntry;
+  later?: EventEntry;
 }
-const { event } = Astro.props;
+const { event, earlier, later } = Astro.props;
 const { data } = event;
 const { Content } = await render(event);
 const past = endOf(event) < new Date();
 
 const share = shareText(event);
+
+// An event with photos opens with the first of them, as a link to the rest.
+const photos = data.gallery ? photosIn(data.gallery) : [];
+const cover = photos[0] ? await getImage({ src: photos[0].image, width: 960, height: 720, fit: "cover", format: "webp", quality: 72 }) : null;
+
+const around = [
+  { label: "Earlier event", event: earlier },
+  { label: "Later event", event: later },
+];
 ---
 
 <Base title={data.title} description={share.description} shareTitle={share.title} image={shareImage(event)} schema={[eventSchema(event)]}>
@@ -26,13 +40,13 @@ const share = shareText(event);
     <header class="event-head">
       <div class="wrap">
         <p class="small back"><a href={past ? "/events/#past" : "/events/"}>All events</a></p>
-        <div class="head-grid">
-          <div class:list={["date-chip", "big", { "is-past": past }]} aria-hidden="true">
+        <div class:list={["head-grid", { "has-cover": !!cover }]}>
+          <div class:list={["date-chip", "big", { "is-past": past }]} data-own aria-hidden="true">
             <b>{day(data.start)}</b>
             <span>{month(data.start)}</span>
           </div>
           <div class="stack">
-            <h1 class="display">{data.title}</h1>
+            <h1 class="display" data-own>{data.title}</h1>
             <p class="lede">
               <time datetime={data.start.toISOString()}>{longDate(data.start)}</time>{data.end && `, ${timeRange(event)}`}
               <br />
@@ -43,6 +57,14 @@ const share = shareText(event);
               {past ? <span class="pill pill-outline">Past event</span> : data.status && <span class="pill pill-outline">{data.status}</span>}
             </div>
           </div>
+          {
+            cover && (
+              <a class="cover leans" href="#photos" data-tilt="6" aria-label={`See the ${photos.length} photos`}>
+                <img src={cover.src} data-own alt="" width="960" height="720" fetchpriority="high" />
+                <span class="pill">{photos.length} photos</span>
+              </a>
+            )
+          }
         </div>
       </div>
     </header>
@@ -117,7 +139,31 @@ const share = shareText(event);
       )
     }
   </article>
+
+  <nav class="wrap around" aria-label="Other events">
+    {
+      around.map(
+        ({ label, event: other }) =>
+          other && (
+            <a class="other" href={`/events/${other.id}/`} data-event={other.id}>
+              <span class:list={["date-chip", { "is-past": endOf(other) < new Date() }]} data-part="date" aria-hidden="true">
+                <b>{day(other.data.start)}</b>
+                <span>{month(other.data.start)}</span>
+              </span>
+              <span class="other-words">
+                <span class="small muted">{label}</span>
+                <span class="title" data-part="title">{other.data.title}</span>
+              </span>
+            </a>
+          ),
+      )
+    }
+  </nav>
 </Base>
+
+<script>
+  import "../../scripts/tilt";
+</script>
 
 <style>
   .event-head {
@@ -134,6 +180,85 @@ const share = shareText(event);
     display: flex;
     gap: clamp(1.25rem, 3vw, 2.5rem);
     align-items: flex-start;
+  }
+  /* These names carry the date, title and photo over from the card that was
+     clicked (public/theme.js names the card's parts to match). */
+  .date-chip.big {
+    view-transition-name: event-date;
+  }
+  .head-grid h1 {
+    width: fit-content;
+    view-transition-name: event-title;
+  }
+  .cover {
+    position: relative;
+    display: block;
+    flex: none;
+    width: clamp(17rem, 32vw, 26rem);
+    margin-left: auto;
+    color: var(--text);
+  }
+  .cover img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    view-transition-name: event-photo;
+  }
+  .cover .pill {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+  }
+  /* Beside a photo a long title gets a little less room, so it is set smaller. */
+  .has-cover h1 {
+    font-size: min(var(--text-display), 5vw);
+  }
+  @media (max-width: 60rem) {
+    .has-cover {
+      flex-wrap: wrap;
+    }
+    .has-cover .stack {
+      flex: 1 1 60%;
+    }
+    .has-cover h1 {
+      font-size: var(--text-display);
+    }
+    .cover {
+      width: 100%;
+    }
+    .cover img {
+      aspect-ratio: 16 / 9;
+    }
+  }
+  /* The events on either side, at the foot of the page. */
+  .around {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-5) var(--space-7);
+    padding-block: var(--space-7);
+  }
+  .other {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .other .date-chip {
+    transition: rotate var(--speed-move) var(--ease-out);
+  }
+  .other:hover .date-chip {
+    rotate: -4deg;
+  }
+  .other:hover .title {
+    text-decoration: underline;
+    text-decoration-color: var(--coral);
+    text-decoration-thickness: 2px;
+  }
+  .other-words {
+    display: grid;
   }
   .date-chip.big {
     width: clamp(4.5rem, 9vw, 7rem);
@@ -186,6 +311,9 @@ const share = shareText(event);
     }
     .head-grid h1 {
       font-size: var(--text-heading);
+    }
+    .cover {
+      grid-column: 1 / -1;
     }
   }
 </style>

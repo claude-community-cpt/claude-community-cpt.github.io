@@ -43,11 +43,12 @@ src/
   layouts/Base.astro  the shared <head>: SEO tags, security policy, fonts
   styles/           tokens.css (design tokens) and global.css (shared styles)
   scripts/forms.ts  sends the four forms
+  scripts/scene/    the 3D Table Mountain on the home page (see DESIGN.md)
   assets/           images that the build resizes
 public/             files copied as they are: CNAME, robots.txt, fonts, favicon
   downloads/        the wallpapers and Zoom background videos offered on the Downloads page
 tests/              browser tests (Playwright)
-scripts/            link checker, share-image generator, live-site QA
+scripts/            link checker, share-image generator, live-site QA, mountain height map
 ```
 
 ## Publishing
@@ -119,6 +120,16 @@ add a page or redirect called `mixer` here, because the two would collide.
 For a plain forward to another address, add a line under `redirects` in
 `astro.config.mjs`. For a short link that people will share, make a small page
 instead and pass `forwardTo` to the `Base` layout, so the link shows a preview.
+
+## The mountain on the home page
+
+The shape of Table Mountain comes from a small height map,
+`src/assets/terrain/cape-town.png`. It only needs making again to change the
+area or the detail: edit `src/scripts/scene/area.mjs`, then run
+`node scripts/make-terrain.mjs`. The heights are NASA's SRTM measurements,
+courtesy of the U.S. Geological Survey, from the public
+[Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS. The
+website itself never calls them.
 
 ## Search engines, AI assistants and link previews
 

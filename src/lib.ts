@@ -28,6 +28,8 @@ export const SITE = {
    */
   betweenEvents: {
     title: "See you in 2027",
+    /** The sheet that tears off the calendar beside the words, and the one under it. */
+    years: ["2026", "2027"],
     text: "That's a wrap for 2026. New events are coming in the new year. Join the community and you will hear about them first.",
   },
   /**

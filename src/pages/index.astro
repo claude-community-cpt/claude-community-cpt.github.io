@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Scene from "../components/Scene.astro";
 import EventRow from "../components/EventRow.astro";
+import YearCalendar from "../components/YearCalendar.astro";
 import YearRoundup from "../components/YearRoundup.astro";
 import { SITE, getEvents, day, month, year, longDate, timeRange, whereLine } from "../lib";
 import tessa from "../assets/hosts/tessa.png";
@@ -45,15 +46,17 @@ const hosts = [
 <Base>
   <section class="hero">
     <div class="wrap hero-copy">
-      <h1 class="hero-title"><span>Hello,</span> <span>Cape Town</span></h1>
-      <p class="lede">
-        Free meetups, workshops and build days for people who make things with Claude. In person, from the City Bowl
-        to the Winelands.
-      </p>
-      <p class="actions">
-        <a class="btn btn-primary btn-lg" href="/events/">See what's on</a>
-        <a class="textlink" href="/join/">Join the community</a>
-      </p>
+      <h1 class="hero-title"><span>Hello,</span> <span data-words="title">Cape Town</span></h1>
+      <div class="hero-foot" data-words="row">
+        <p class="lede">
+          Free meetups, workshops and build days for people who make things with Claude. In person, from the City Bowl
+          to the Winelands.
+        </p>
+        <p class="actions">
+          <a class="btn btn-primary btn-lg" href="/events/">See what's on</a>
+          <a class="textlink" href="/join/">Join the community</a>
+        </p>
+      </div>
     </div>
     <Scene />
   </section>
@@ -61,10 +64,10 @@ const hosts = [
   {
     next && (
       <section class="section section-coral next" aria-labelledby="next-title">
-        <div class="wrap next-grid">
+        <div class="wrap next-grid" data-event={next.id}>
           <div class="next-main">
             <p class="wordmark">Next up</p>
-            <h2 class="display" id="next-title">
+            <h2 class="display" id="next-title" data-part="title">
               <a href={`/events/${next.id}/`}>{next.data.title}</a>
             </h2>
             <p class="lede">{next.data.summary}</p>
@@ -77,9 +80,9 @@ const hosts = [
               <a class="textlink" href={`/events/${next.id}/`}>Event details</a>
             </p>
           </div>
-          <a class="ticket" href={`/events/${next.id}/`} aria-label={`${next.data.title}: event details`}>
+          <a class="ticket leans" data-tilt="6" href={`/events/${next.id}/`} aria-label={`${next.data.title}: event details`}>
           <dl>
-            <div class="ticket-date" aria-hidden="true">
+            <div class="ticket-date" data-part="date" aria-hidden="true">
               <b>{day(next.data.start)}</b>
               <span>{month(next.data.start)}</span>
             </div>
@@ -105,14 +108,17 @@ const hosts = [
   {
     !next && (
       <section class="section section-coral next" aria-labelledby="next-title">
-        <div class="wrap next-main">
-          <p class="wordmark">Next up</p>
-          <h2 class="display" id="next-title">{SITE.betweenEvents.title}</h2>
-          <p class="lede">{SITE.betweenEvents.text}</p>
-          <p class="actions">
-            <a class="btn btn-solid btn-lg" href="/events/#join">Join the community</a>
-            <a class="textlink" href="/events/#past">See past events</a>
-          </p>
+        <div class="wrap between">
+          <div class="next-main">
+            <p class="wordmark">Next up</p>
+            <h2 class="display" id="next-title">{SITE.betweenEvents.title}</h2>
+            <p class="lede">{SITE.betweenEvents.text}</p>
+            <p class="actions">
+              <a class="btn btn-solid btn-lg" href="/events/#join">Join the community</a>
+              <a class="textlink" href="/events/#past">See past events</a>
+            </p>
+          </div>
+          <YearCalendar from={SITE.betweenEvents.years[0]} to={SITE.betweenEvents.years[1]} />
         </div>
       </section>
     )
@@ -253,19 +259,52 @@ const hosts = [
 
 <style>
   /* ── Hero ── */
+  /* The greeting and the whole of the mountain fit on the first screen, with
+     the top of the next section showing below. */
   .hero {
-    padding-top: clamp(3rem, 8vw, 7rem);
+    position: relative;
+    min-height: clamp(34rem, 100svh - 6.75rem, 64rem);
+    padding-block: clamp(2.5rem, 5svh, 5rem) 17rem;
+    overflow: hidden;
   }
+  /* The words sit in front of the scene but let a drag through between them. */
   .hero-copy {
+    position: relative;
+    z-index: 1;
     display: grid;
     gap: clamp(1.25rem, 2.5vw, 2rem);
+    pointer-events: none;
+  }
+  .hero-copy > *,
+  .hero-foot > * {
+    justify-self: start;
+    pointer-events: auto;
+  }
+  .hero-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(1.25rem, 2.5vw, 2rem) var(--space-7);
+    justify-self: stretch;
+    pointer-events: none;
+  }
+  .hero-foot .lede {
+    flex: 1 1 24rem;
   }
   .hero-title span {
     display: block;
   }
   .hero-title span:last-child {
+    width: fit-content;
     margin-left: clamp(1.5rem, 9vw, 9rem);
     white-space: nowrap;
+  }
+  /* In a short window the greeting gives some of its height to the mountain. */
+  @media (min-width: 52rem) {
+    .hero-title {
+      font-size: min(var(--text-hero), 17.5svh);
+    }
   }
   /* On a phone the greeting is two tidy lines: sized to the screen so
      "Cape Town" never breaks, with a small step in to keep the stagger. */
@@ -312,7 +351,6 @@ const hosts = [
   @keyframes scene-in {
     from {
       opacity: 0;
-      translate: 0 2.5rem;
     }
   }
 
@@ -326,6 +364,16 @@ const hosts = [
   .next-main {
     display: grid;
     gap: var(--space-5);
+  }
+  .between {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6) var(--space-7);
+  }
+  .between .next-main {
+    flex: 1 1 24rem;
   }
   .next-main h2 a {
     color: inherit;
@@ -345,6 +393,7 @@ const hosts = [
     text-decoration: none;
     rotate: 1.5deg;
     transition:
+      transform var(--speed-move) var(--ease-out),
       rotate var(--speed-move) var(--ease-out),
       translate var(--speed-move) var(--ease-out),
       box-shadow var(--speed-move) var(--ease-out);

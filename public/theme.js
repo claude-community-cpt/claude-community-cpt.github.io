@@ -21,3 +21,44 @@
     }
   }
 })();
+
+/* Moving between a list of events and one event's page: the date, title and
+   photo of the card travel to their place on the page, and back again. The
+   event page has fixed names for them in its own styles; here the one card
+   that matches gets the same names, just for the move. Browsers without this
+   (and visitors who asked for less motion) simply get the next page. */
+(function () {
+  if (!("onpagereveal" in window)) return;
+
+  function eventIn(url) {
+    var match = url && new URL(url).pathname.match(/^\/events\/([\w-]+)\/$/);
+    return match ? match[1] : null;
+  }
+  // Names the parts of the card for `id`: the one nearest the middle of the screen.
+  function name(id, transition) {
+    var cards = Array.prototype.filter.call(document.querySelectorAll("[data-event]"), function (card) {
+      var box = card.getBoundingClientRect();
+      return card.getAttribute("data-event") === id && box.bottom > 0 && box.top < innerHeight;
+    });
+    if (!cards.length) return;
+    var own = document.querySelectorAll("[data-own]");
+    var parts = cards[0].querySelectorAll("[data-part]");
+    own.forEach(function (el) { el.style.viewTransitionName = "none"; });
+    parts.forEach(function (el) { el.style.viewTransitionName = "event-" + el.getAttribute("data-part"); });
+    transition.finished.finally(function () {
+      own.forEach(function (el) { el.style.viewTransitionName = ""; });
+      parts.forEach(function (el) { el.style.viewTransitionName = ""; });
+    });
+  }
+
+  addEventListener("pageswap", function (e) {
+    var to = e.viewTransition && e.activation && eventIn(e.activation.entry.url);
+    if (to) name(to, e.viewTransition);
+  });
+  addEventListener("pagereveal", function (e) {
+    var last = e.viewTransition && window.navigation && navigation.activation && navigation.activation.from;
+    var from = last && eventIn(last.url);
+    // An event's own page already has the names.
+    if (from && !document.querySelector("[data-own]")) name(from, e.viewTransition);
+  });
+})();

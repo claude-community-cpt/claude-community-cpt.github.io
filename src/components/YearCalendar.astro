@@ -1,0 +1,113 @@
+---
+// A tear-off calendar for the time between events. The old year's sheet lifts,
+// tears off and drops away as the visitor scrolls past, showing the new one.
+// It is only a picture: the words beside it say the same thing. Where the
+// browser cannot tie an animation to scrolling, or the visitor asked for less
+// motion, the new year simply shows.
+interface Props {
+  from: string;
+  to: string;
+}
+const { from, to } = Astro.props;
+---
+
+<div class="calendar leans" data-tilt="10" aria-hidden="true">
+  <span class="block"></span>
+  <span class="sheet">{to}</span>
+  <span class="sheet old">{from}</span>
+  <span class="binding"></span>
+</div>
+
+<script>
+  import "../scripts/tilt";
+</script>
+
+<style>
+  .calendar {
+    --size: clamp(9rem, 22vw, 17rem);
+    margin-inline: auto;
+    position: relative;
+    display: grid;
+    width: var(--size);
+    aspect-ratio: 1;
+    color: var(--ink);
+    rotate: 4deg;
+    transform-style: preserve-3d;
+  }
+  .calendar > * {
+    grid-area: 1 / 1;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    background: var(--ivory);
+  }
+  /* The sheets still to come, as the thickness of the pad. */
+  .calendar .block {
+    translate: 7px 7px -14px;
+    background: var(--ink);
+  }
+  .sheet {
+    display: grid;
+    place-items: center;
+    padding-top: calc(var(--size) * 0.16);
+    font: 300 calc(var(--size) * 0.36) / 1 var(--font-display);
+    letter-spacing: -0.02em;
+    transform: translateZ(0);
+  }
+  .calendar .binding {
+    position: relative;
+    height: calc(var(--size) * 0.18);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--ink);
+    transform: translateZ(2px);
+  }
+  /* Two rings holding the pad. */
+  .binding::before,
+  .binding::after {
+    content: "";
+    position: absolute;
+    top: -14%;
+    width: 7%;
+    height: 72%;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-pill);
+    background: var(--ivory);
+  }
+  .binding::before {
+    left: 22%;
+  }
+  .binding::after {
+    right: 22%;
+  }
+  .old {
+    visibility: hidden;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .old {
+        visibility: visible;
+        transform-origin: 50% 12%;
+        animation: tear linear both;
+        animation-timeline: var(--on-scroll);
+        animation-range: cover 30% cover 64%;
+      }
+    }
+  }
+  @keyframes tear {
+    0% {
+      transform: translateZ(1px);
+    }
+    35% {
+      transform: translateZ(1px) rotateX(42deg) rotateZ(-2deg);
+    }
+    50% {
+      transform: translate3d(-3%, 8%, 3rem) rotateX(34deg) rotateZ(-9deg);
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(-30%, 95%, 8rem) rotateX(-30deg) rotateY(38deg) rotateZ(-38deg);
+      opacity: 0;
+    }
+  }
+</style>

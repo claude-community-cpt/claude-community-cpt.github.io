@@ -42,10 +42,10 @@ const years = [...new Set(past.map((e) => year(e.data.start)))];
       }
       {
         upcoming.map((event) => (
-          <article class:list={["up", "split", { "split-frame": !!event.data.luma?.embedId }]}>
+          <article class:list={["up", "split", { "split-frame": !!event.data.luma?.embedId }]} data-event={event.id}>
             <div class="up-info">
               <div class="up-when">
-                <div class="date-chip" aria-hidden="true">
+                <div class="date-chip" data-part="date" aria-hidden="true">
                   <b>{day(event.data.start)}</b>
                   <span>{month(event.data.start)}</span>
                 </div>
@@ -55,7 +55,7 @@ const years = [...new Set(past.map((e) => year(e.data.start)))];
                   {timeRange(event)}
                 </p>
               </div>
-              <h3 class="heading"><a href={`/events/${event.id}/`}>{event.data.title}</a></h3>
+              <h3 class="heading" data-part="title"><a href={`/events/${event.id}/`}>{event.data.title}</a></h3>
               <p class="muted summary">{event.data.summary}</p>
               <p class="small where">{whereLine(event)}</p>
               <div class="pills">

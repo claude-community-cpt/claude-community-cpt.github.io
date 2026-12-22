@@ -60,6 +60,9 @@ export default defineConfig({
       serialize: (item) => ({ ...item, lastmod: lastChanged(item.url) }),
     }),
   ],
+  // A page is fetched when the pointer or keyboard lands on its link, so it is
+  // ready by the time it is clicked. Astro skips this on slow or metered lines.
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   build: {
     // Every stylesheet and script is its own file so the Content Security
     // Policy in src/layouts/Base.astro can forbid inline code.

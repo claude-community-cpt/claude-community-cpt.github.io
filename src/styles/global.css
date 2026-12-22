@@ -59,9 +59,25 @@ a:hover {
   border-radius: 4px;
 }
 
-/* Pages cross-fade into each other in browsers that support it. */
-@view-transition {
-  navigation: auto;
+/* Pages cross-fade into each other (public/moves.css turns that on). Between a
+   list and an event's page, the date, title and photo travel to their new
+   place: public/theme.js gives the right card the names set on the event page. */
+::view-transition-group(*) {
+  animation-duration: var(--speed-move);
+  animation-timing-function: var(--ease-out);
+}
+/* The theme switch wipes the whole page at once, so nothing moves by itself. */
+.theme-switching * {
+  view-transition-name: none !important;
+}
+::view-transition-group(event-photo) {
+  overflow: clip;
+  border-radius: var(--radius-md);
+}
+::view-transition-old(event-photo),
+::view-transition-new(event-photo) {
+  height: 100%;
+  object-fit: cover;
 }
 
 /* ── Layout ─────────────────────────────────────────────────── */
@@ -461,6 +477,8 @@ textarea.field-input {
 }
 .sticker img {
   display: block;
+  transform: perspective(40rem) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
+  transition: transform var(--speed-move) var(--ease-out);
 }
 /* A sticker with moods stacks its pictures and shows one at a time. */
 .sticker.has-moods {
@@ -493,7 +511,7 @@ textarea.field-input {
     rotate: 4deg;
   }
 }
-/* A sticker that is a button spins once when clicked. */
+/* A sticker that is a button flips like a coin when clicked. */
 button.sticker {
   padding: 0;
   border: 0;
@@ -508,12 +526,25 @@ button.sticker {
   will-change: transform;
 }
 .sticker.is-spinning img {
-  animation: sticker-spin 800ms var(--ease-out);
+  animation: sticker-spin 1100ms var(--ease-out);
 }
 @keyframes sticker-spin {
-  to {
-    rotate: 360deg;
+  from {
+    transform: perspective(40rem) rotateY(0deg);
   }
+  30% {
+    translate: 0 -12%;
+  }
+  to {
+    transform: perspective(40rem) rotateY(720deg);
+  }
+}
+
+/* ── Lean ───────────────────────────────────────────────────── */
+/* Anything with `data-tilt` leans towards the pointer (src/scripts/tilt.ts). */
+.leans {
+  transform: perspective(60rem) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
+  transition: transform var(--speed-move) var(--ease-out);
 }
 
 /* ── Luma embed ─────────────────────────────────────────────── */
@@ -559,7 +590,7 @@ button.sticker {
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
       animation: reveal linear both;
-      animation-timeline: view();
+      animation-timeline: var(--on-scroll);
       animation-range: entry 0% entry 55%;
     }
   }
@@ -581,9 +612,6 @@ button.sticker {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  @view-transition {
-    navigation: none;
   }
   /* A clicked sticker still answers, with a small pop in place of the spin. */
   .sticker.is-spinning img,
