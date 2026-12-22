@@ -1,6 +1,10 @@
 // The GLSL programs for the 3D hero scene. Everything is drawn the way the rest
 // of the site is: flat colours, and shading made of dots (bigger dots, darker
 // ground). Distances are in kilometres: x runs east, y up, z south.
+//
+// Every speed that uTime is multiplied by is a whole number of tenths, so the
+// scene repeats exactly after LOOP seconds (world.ts). The Zoom backgrounds
+// depend on that.
 
 const camera = /* glsl */ `
 uniform vec3 uEye;
@@ -142,7 +146,7 @@ void main() {
     float r = hash(vec2(cell));
     size *= 1.0 - 0.6 * uNight;
     if (r > 0.88) {
-      float flicker = 0.75 + 0.25 * sin(uTime * (1.0 + r * 2.0) + r * 90.0);
+      float flicker = 0.75 + 0.25 * sin(uTime * (1.0 + floor(r * 20.0) * 0.1) + r * 90.0);
       size = mix(size, 0.36 * flicker, uNight);
       vTint.x = r > 0.94 ? uNight : 0.0;
       vTint.y = r > 0.94 ? 0.0 : uNight;
@@ -194,7 +198,7 @@ void main() {
   vec3 p = aSpeck.xyz + uShift;
   vec3 v = toView(p);
   float radius = aSpeck.w > 0.0 ? aSpeck.w * uLens.x / max(v.z, 1.0) : -aSpeck.w * uLens.w;
-  float twinkle = aSpeck.w > 0.0 ? 1.0 : 0.65 + 0.35 * sin(uTime * (0.8 + fract(aSpeck.x * 7.7)) + aSpeck.x * 40.0);
+  float twinkle = aSpeck.w > 0.0 ? 1.0 : 0.65 + 0.35 * sin(uTime * (0.8 + floor(fract(aSpeck.x * 7.7) * 10.0) * 0.1) + aSpeck.x * 40.0);
   vTint = vec4(0.0, 0.0, twinkle, radius);
   gl_Position = v.z < NEAR ? vec4(2.0, 2.0, 2.0, 1.0) : toClip(v);
   gl_PointSize = radius * 2.0 + 2.0;

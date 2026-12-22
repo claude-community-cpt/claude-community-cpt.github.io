@@ -48,7 +48,8 @@ src/
 public/             files copied as they are: CNAME, robots.txt, fonts, favicon
   downloads/        the wallpapers and Zoom background videos offered on the Downloads page
 tests/              browser tests (Playwright)
-scripts/            link checker, share-image generator, live-site QA, mountain height map
+scripts/            link checker, share-image generator, live-site QA, mountain height map,
+                    wallpapers and Zoom backgrounds
 ```
 
 ## Publishing

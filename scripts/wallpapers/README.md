@@ -1,12 +1,13 @@
 # Wallpapers
 
-The wallpapers on the Downloads page (`public/downloads/wallpapers/`) are
-drawn by `wall.html`, which lays each design out to fit whatever size the
+Three of the wallpapers on the Downloads page (`public/downloads/wallpapers/`)
+are drawn by `wall.html`, which lays each design out to fit whatever size the
 browser window is. `render.cjs` photographs every design, in day and night, at
 each screen size, and saves them as small PNG files.
 
-There are three designs: `mountain` (the home page scene), `plate` (our name
-over a little Table Mountain) and `stickers` (the Clawd stickers).
+They are `mountain` (the home page scene), `plate` (our name over a little
+Table Mountain) and `stickers` (the Clawd stickers). The 3D wallpapers come
+from `scripts/studio/`.
 
 You only need this to change the wallpapers.
 

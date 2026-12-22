@@ -558,3 +558,20 @@ test("an event page leads on to the events around it", async ({ page }) => {
   await later.click();
   await expect(page.locator("h1")).toHaveText(title!);
 });
+
+test("the Downloads page points out the wallpaper size for this screen", async ({ browser }) => {
+  for (const [screen, touch, size] of [
+    [{ width: 390, height: 844 }, true, "1440x3200"],
+    [{ width: 1728, height: 1117 }, false, "3456x2234"],
+    [{ width: 3440, height: 1440 }, false, "3440x1440"],
+  ] as const) {
+    const page = await browser.newPage({ screen, viewport: { width: screen.width, height: 800 }, hasTouch: touch, isMobile: touch, userAgent: "test" });
+    await page.goto("/downloads/");
+    await expect(page.locator("[data-fit-note]")).toBeVisible();
+    // One per picture, and nothing taken away.
+    const pictures = await page.locator(".versions > li").count();
+    await expect(page.locator("[data-fit]")).toHaveCount(pictures);
+    await expect(page.locator(`[data-fit][data-size="${size}"]`)).toHaveCount(pictures);
+    await page.close();
+  }
+});

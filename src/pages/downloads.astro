@@ -4,6 +4,14 @@ import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import day from "../assets/downloads/zoom-background-day.png";
 import night from "../assets/downloads/zoom-background-night.png";
+import dayToNight from "../assets/downloads/zoom-background-day-to-night.png";
+import flightDay from "../assets/downloads/zoom-background-flight-day.png";
+import flightNight from "../assets/downloads/zoom-background-flight-night.png";
+import dusk from "../assets/downloads/wallpaper-dusk.png";
+import bayDay from "../assets/downloads/wallpaper-table-bay-day.png";
+import bayNight from "../assets/downloads/wallpaper-table-bay-night.png";
+import cityDay from "../assets/downloads/wallpaper-city-day.png";
+import cityNight from "../assets/downloads/wallpaper-city-night.png";
 import mountainDay from "../assets/downloads/wallpaper-mountain-day.png";
 import mountainNight from "../assets/downloads/wallpaper-mountain-night.png";
 import plateDay from "../assets/downloads/wallpaper-plate-day.png";
@@ -15,26 +23,50 @@ import stickersNight from "../assets/downloads/wallpaper-stickers-night.png";
 // a still picture of it in src/assets/downloads/, and a line in this list.
 const backgrounds = [
   {
-    name: "Daytime",
-    text: "The sun in the nek beside Lion's Head, on ivory.",
+    name: "Day to night",
+    text: "A whole day over Table Bay in one minute: the sun sets, the city lights come on, and morning comes round again.",
+    image: dayToNight,
+    alt: "Table Mountain drawn in dots, with night falling over it from the top of the sky as growing black dots.",
+    file: "/downloads/claude-cape-town-zoom-day-to-night.mp4",
+    details: "1 minute, 1280 by 720, 9 MB",
+  },
+  {
+    name: "Mountain flight, night",
+    text: "A slow drift through the air around the mountain, with the city lights below.",
+    image: flightNight,
+    alt: "Table Mountain, Lion's Head and the City Bowl from the air at night, drawn in dots with white and coral city lights.",
+    file: "/downloads/claude-cape-town-zoom-flight-night.mp4",
+    details: "1 minute, 1280 by 720, 13 MB",
+  },
+  {
+    name: "Mountain flight, day",
+    text: "The same flight in daylight, on ivory. The calmest one to sit in front of.",
+    image: flightDay,
+    alt: "Table Mountain, Lion's Head and the City Bowl from the air by day, drawn in dots on ivory.",
+    file: "/downloads/claude-cape-town-zoom-flight-day.mp4",
+    details: "1 minute, 1280 by 720, 12 MB",
+  },
+  {
+    name: "Clawd on the beach, day",
+    text: "Clawd strolls the shore eating strawberries, with the sun beside Lion's Head.",
     image: day,
     alt: "Table Mountain drawn in dots under a coral sun, with Clawd walking along the shore towards a strawberry.",
     file: "/downloads/claude-cape-town-zoom-day.mp4",
-    size: "7 MB",
+    details: "40 seconds, 1920 by 1080, 7 MB",
   },
   {
-    name: "Night",
-    text: "The moon, stars and city lights, on dark.",
+    name: "Clawd on the beach, night",
+    text: "The same stroll under the moon, stars and city lights.",
     image: night,
     alt: "Table Mountain drawn in dots at night under a crescent moon and stars, with Clawd walking along the shore.",
     file: "/downloads/claude-cape-town-zoom-night.mp4",
-    size: "7 MB",
+    details: "40 seconds, 1920 by 1080, 7 MB",
   },
 ];
 
-// The wallpapers are in public/downloads/wallpapers/, drawn by
-// scripts/wallpapers/ (see the README there). Every design comes in a day and
-// a night version, in each of the sizes below.
+// The wallpapers are in public/downloads/wallpapers/, drawn by scripts/studio/
+// (the 3D ones) and scripts/wallpapers/ (the rest); see the READMEs there.
+// Every version comes in each of the sizes below.
 const sizes = [
   { name: "iPhone", size: "1290x2796" },
   { name: "Android phone", size: "1440x3200" },
@@ -46,12 +78,38 @@ const sizes = [
 ];
 const wallpapers = [
   {
+    id: "dusk",
+    name: "Day to night",
+    text: "Day on one side of the mountain, night on the other. On a phone, night rises from the city.",
+    versions: [
+      { file: "dusk", name: "Day and night", image: dusk, alt: "Table Mountain drawn in dots, in daylight under a coral sun on the left and at night under a crescent moon with the city lit on the right." },
+    ],
+  },
+  {
+    id: "table-bay",
+    name: "Table Bay",
+    text: "The view from across the water, drawn dot by dot from the real shape of the mountain.",
+    versions: [
+      { file: "table-bay-day", name: "Day", image: bayDay, alt: "Table Mountain seen from across Table Bay, drawn in dots, with a coral sun setting beside it and two coral cable cars." },
+      { file: "table-bay-night", name: "Night", image: bayNight, alt: "Table Mountain seen from across Table Bay at night, with a crescent moon and the city lit in white and coral dots." },
+    ],
+  },
+  {
+    id: "city",
+    name: "Over the City Bowl",
+    text: "From the air: Table Mountain, Lion's Head and Signal Hill, with the city between them.",
+    versions: [
+      { file: "city-day", name: "Day", image: cityDay, alt: "Table Mountain and the City Bowl from the air by day, drawn in dots on ivory." },
+      { file: "city-night", name: "Night", image: cityNight, alt: "Table Mountain and the City Bowl from the air at night, with hundreds of white and coral city lights." },
+    ],
+  },
+  {
     id: "mountain",
     name: "Table Mountain",
     text: "The scene from our home page, with the cable cars, Clawd and the strawberries.",
     versions: [
-      { id: "day", name: "Day", image: mountainDay, alt: "Table Mountain drawn in dots under a coral sun, with Clawd and two strawberries on the shore." },
-      { id: "night", name: "Night", image: mountainNight, alt: "Table Mountain drawn in dots under a crescent moon and stars, with Clawd and two strawberries on the shore." },
+      { file: "mountain-day", name: "Day", image: mountainDay, alt: "Table Mountain drawn in dots under a coral sun, with Clawd and two strawberries on the shore." },
+      { file: "mountain-night", name: "Night", image: mountainNight, alt: "Table Mountain drawn in dots under a crescent moon and stars, with Clawd and two strawberries on the shore." },
     ],
   },
   {
@@ -59,8 +117,8 @@ const wallpapers = [
     name: "Cape Town",
     text: "Our name over a little Table Mountain. Calm enough to sit behind a busy desktop.",
     versions: [
-      { id: "day", name: "Day", image: plateDay, alt: "The words Claude Community arched over a round drawing of Table Mountain, with Cape Town below, on coral." },
-      { id: "night", name: "Night", image: plateNight, alt: "The words Claude Community arched over a round drawing of Table Mountain, with Cape Town below, on dark." },
+      { file: "plate-day", name: "Day", image: plateDay, alt: "The words Claude Community arched over a round drawing of Table Mountain, with Cape Town below, on coral." },
+      { file: "plate-night", name: "Night", image: plateNight, alt: "The words Claude Community arched over a round drawing of Table Mountain, with Cape Town below, on dark." },
     ],
   },
   {
@@ -68,8 +126,8 @@ const wallpapers = [
     name: "Clawd stickers",
     text: "Every Clawd sticker, scattered like the lid of a well-travelled laptop.",
     versions: [
-      { id: "day", name: "Day", image: stickersDay, alt: "Clawd stickers scattered across an ivory background." },
-      { id: "night", name: "Night", image: stickersNight, alt: "Clawd stickers scattered across a dark background." },
+      { file: "stickers-day", name: "Day", image: stickersDay, alt: "Clawd stickers scattered across an ivory background." },
+      { file: "stickers-night", name: "Night", image: stickersNight, alt: "Clawd stickers scattered across a dark background." },
     ],
   },
 ];
@@ -82,12 +140,17 @@ const wallpapers = [
     sticker="vibing"
   />
 
-  <section class="wrap body">
+  <nav class="wrap jump pills" aria-label="On this page">
+    <a class="pill pill-link" href="#wallpapers">Wallpapers</a>
+    <a class="pill pill-link" href="#zoom">Zoom backgrounds</a>
+  </nav>
+
+  <section class="wrap body" id="wallpapers">
     <h2 class="heading">Wallpapers</h2>
     <p class="lede intro">
-      Three designs for your phone, laptop or monitor, each in a day and a night version. Pick the size closest to your screen; a
-      bigger one scales down neatly.
+      Six designs for your phone, laptop or monitor. Pick the size closest to your screen; a bigger one scales down neatly.
     </p>
+    <p class="fit-note" data-fit-note hidden>The filled button under each picture is the best fit for this screen.</p>
 
     <div class="wallpapers">
       {
@@ -98,12 +161,18 @@ const wallpapers = [
             <ul class="backgrounds versions">
               {design.versions.map((version) => (
                 <li>
-                  <Image class="preview" src={version.image} alt={version.alt} widths={[480, 720, 960]} sizes="(min-width: 50rem) 32rem, 92vw" />
+                  <Image
+                    class="preview"
+                    src={version.image}
+                    alt={version.alt}
+                    widths={[480, 720, 960, 1280]}
+                    sizes={design.versions.length > 1 ? "(min-width: 50rem) 32rem, 92vw" : "(min-width: 72rem) 68rem, 92vw"}
+                  />
                   <h4 class="label">{version.name}</h4>
                   <ul class="sizes">
                     {sizes.map((item) => (
                       <li>
-                        <a class="pill pill-link" href={`/downloads/wallpapers/claude-cape-town-${design.id}-${version.id}-${item.size}.png`} download>
+                        <a class="pill pill-link" href={`/downloads/wallpapers/claude-cape-town-${version.file}-${item.size}.png`} data-size={item.size} download>
                           <span class="visually-hidden">
                             {design.name}, {version.name.toLowerCase()}:{" "}
                           </span>
@@ -126,11 +195,11 @@ const wallpapers = [
     </p>
   </section>
 
-  <section class="wrap body zoom">
+  <section class="wrap body zoom" id="zoom">
     <h2 class="heading">Animated Zoom backgrounds</h2>
     <p class="lede intro">
-      The scene from our home page for your video calls: Table Mountain, the cable cars, drifting clouds, and Clawd strolling the
-      shore eating strawberries. Each one is a 40 second video that loops without a jump.
+      Table Mountain behind you on your video calls, with the cable cars running and the sea moving. Every video loops without a
+      jump.
     </p>
 
     <ul class="backgrounds">
@@ -140,7 +209,7 @@ const wallpapers = [
             <Image class="preview" src={item.image} alt={item.alt} widths={[480, 720, 960]} sizes="(min-width: 50rem) 32rem, 92vw" />
             <h3 class="title">{item.name}</h3>
             <p class="muted">{item.text}</p>
-            <p class="small muted">MP4 video, 1920 by 1080, {item.size}</p>
+            <p class="small muted">MP4 video, {item.details}</p>
             <p>
               <a class="btn btn-primary" href={item.file} download>
                 Download<span class="visually-hidden"> the {item.name.toLowerCase()} background</span>
@@ -164,6 +233,10 @@ const wallpapers = [
     </div>
   </section>
 </Base>
+
+<script>
+  import "../scripts/fit";
+</script>
 
 <style>
   .body {
@@ -223,10 +296,20 @@ const wallpapers = [
     display: block;
   }
   /* Big enough to tap on a phone. */
+  .jump .pill,
   .sizes .pill {
     min-height: 2.25rem;
     padding-inline: var(--space-4);
     font-size: var(--text-small);
+  }
+  /* The size that suits this screen, set by src/scripts/fit.ts. */
+  .sizes .pill[data-fit] {
+    background: var(--coral);
+    box-shadow: none;
+    color: var(--ink);
+  }
+  .fit-note {
+    margin-top: var(--space-3);
   }
   .sizes-note {
     margin-top: var(--space-7);

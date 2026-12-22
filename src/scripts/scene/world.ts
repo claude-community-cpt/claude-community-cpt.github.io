@@ -59,6 +59,36 @@ const CLOUDS = [
 const CLOUD_DEPTH = 4;
 const SKY_DEPTH = 9;
 
+/** After this many seconds everything that moves is back where it began. */
+export const LOOP = 20 * Math.PI;
+
+/**
+ * An exact view, for drawing the wallpapers and Zoom backgrounds
+ * (scripts/studio/). The page itself never uses this. Places on the picture
+ * are fractions of it, from the bottom left.
+ */
+export interface Shot {
+  /** Seconds into the loop. */
+  time: number;
+  yaw: number;
+  /** How far down the camera looks: 0 is level, 1.57 straight down. */
+  pitch: number;
+  /** Kilometres of land across the picture, and the place that sits at `centre`. */
+  across: number;
+  target: [number, number, number];
+  centre: [number, number];
+  /** 0 is day and 1 is night. */
+  night: number;
+  /** Pixels for each pixel of the page's own drawing: how thick lines are. */
+  scale: number;
+  /** Where the sun and the moon are, and how big (in pixels before `scale`). */
+  sun?: [number, number, number];
+  moon?: [number, number, number];
+  clouds?: [number, number][];
+  birds?: [number, number];
+  beach?: boolean;
+}
+
 /** Where the page's words are, in pixels from the top left of the canvas. */
 export interface Words {
   titleRight: number;
@@ -178,8 +208,8 @@ export async function createWorld(options: WorldOptions) {
     for (let i = 0; i < starCount; i++) {
       // Spread evenly round the sky, always in the same places.
       const round = i * 2.39996;
-      const up = 0.06 + ((i * 0.61803) % 1) * 0.75;
-      points.push(Math.sin(round) * 42, up * 42, Math.cos(round) * 42, -(0.55 + ((i * 0.7548) % 1) * 0.75));
+      const up = 0.03 + ((i * 0.7548) % 1) ** 1.6 * 0.85;
+      points.push(Math.sin(round) * 42, up * 42, Math.cos(round) * 42, -(0.55 + ((i * 0.5698) % 1) * 0.75));
     }
     layout(gl, new Float32Array(points), [4]);
   });
@@ -270,6 +300,20 @@ export async function createWorld(options: WorldOptions) {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.depthFunc(gl.LEQUAL);
 
+  function aimed(yaw: number, pitch: number, target: readonly number[], kmPx: number, centre: number[], opening: number) {
+    const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+    const right = [-cy, 0, -sy];
+    const forward = [-sy * cp, -sp, cy * cp];
+    const up = [-sy * sp, cp, cy * sp];
+    const eye = target.map((t, i) => t - forward[i] * DISTANCE);
+    return { right, up, forward, eye, focal: kmPx * DISTANCE, centre, opening, kmPx };
+  }
+  /** The place that is `depth` kilometres in front of the camera at this spot on the picture. */
+  function unproject(cam: Camera, [x, y]: readonly number[], depth: number) {
+    const [a, b] = [((x * canvas.width - cam.centre[0]) / cam.focal) * depth, ((y * canvas.height - cam.centre[1]) / cam.focal) * depth];
+    return cam.eye.map((e, i) => e + cam.forward[i] * depth + cam.right[i] * a + cam.up[i] * b);
+  }
+
   function camera(now: number) {
     const opening = still ? 1 : ease((now - born) / 2600);
     // The view: wide enough for Devil's Peak to Signal Hill on a desktop,
@@ -284,14 +328,9 @@ export async function createWorld(options: WorldOptions) {
     const sway = still ? 0 : Math.sin(now / 9000) * 0.05;
     const yaw = look.yaw + sway + lean.x * 0.1 + scrolled * 0.5 + (1 - opening) * -0.55;
     const pitch = clamp(PITCH + look.pitch + lean.y * 0.03 + scrolled * 0.5 + (1 - opening) * 0.75, 0.03, 1.3);
-    const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
-    const right = [-cy, 0, -sy];
-    const forward = [-sy * cp, -sp, cy * cp];
-    const up = [-sy * sp, cp, cy * sp];
-    const eye = target.map((t, i) => t - forward[i] * DISTANCE);
-    return { right, up, forward, eye, focal: kmPx * DISTANCE, centre: [(width * dpr) / 2, base], opening, kmPx };
+    return aimed(yaw, pitch, target, kmPx, [(width * dpr) / 2, base], opening);
   }
-  type Camera = ReturnType<typeof camera>;
+  type Camera = ReturnType<typeof aimed>;
   const beachTop = () => clamp(height * 0.075, 42, 64) * dpr;
 
   /** The height, in kilometres, that shows this many pixels from the top when the view is at rest. */
@@ -376,10 +415,16 @@ export async function createWorld(options: WorldOptions) {
     drawCubes(what, model, turned);
   }
 
-  function render(now: number, cast: Cast) {
+  function render(now: number, cast: Cast, shot?: Shot) {
     const g = gl!;
-    const time = still ? 0 : (now - born) / 1000;
-    const cam = camera(now);
+    const time = shot ? shot.time : still ? 0 : (now - born) / 1000;
+    if (shot) {
+      [dpr, night, nightNow] = [shot.scale, shot.night, shot.night];
+      height = canvas.height / dpr;
+    }
+    const cam = shot
+      ? aimed(shot.yaw, shot.pitch, shot.target, canvas.width / shot.across, [shot.centre[0] * canvas.width, shot.centre[1] * canvas.height], 1)
+      : camera(now);
     // The sky changes over a second or so when the theme does.
     night += (nightNow - night) * (still ? 1 : 0.045);
     if (Math.abs(night - nightNow) < 0.002) night = nightNow;
@@ -401,11 +446,17 @@ export async function createWorld(options: WorldOptions) {
     }
     aim(disc, cam);
     g.bindVertexArray(empty);
-    const rise = still ? 1 : ease((now - born - 500) / 2600);
+    const rise = still || shot ? 1 : ease((now - born - 500) / 2600);
     // The sun sits in the nek between the Table and Lion's Head, and sets when night comes.
     const sunUp = (1 - night) * rise;
-    if (sunUp > 0.01) {
-      g.uniform4f(disc.at("uDisc"), -2.5, mix(-1.4, 1.05, sunUp), SKY_DEPTH, 0.46);
+    /** A sun or moon at a spot on the picture instead of a place in the world. */
+    const hang = ([x, y, size]: [number, number, number]) => {
+      const at = unproject(cam, [x, y], DISTANCE + SKY_DEPTH);
+      g.uniform4f(disc.at("uDisc"), at[0], at[1], at[2], (size * dpr * (DISTANCE + SKY_DEPTH)) / cam.focal);
+    };
+    if (sunUp > 0.01 && (!shot || shot.sun)) {
+      if (shot?.sun) hang(shot.sun);
+      else g.uniform4f(disc.at("uDisc"), -2.5, mix(-1.4, 1.05, sunUp), SKY_DEPTH, 0.46);
       g.uniform1f(disc.at("uReach"), 2.3);
       g.uniform1f(disc.at("uMoon"), 0);
       g.uniform1f(disc.at("uPitch"), 6 * dpr);
@@ -413,11 +464,12 @@ export async function createWorld(options: WorldOptions) {
       g.uniform4fv(disc.at("uColour"), colour.coral);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     }
-    if (night * rise > 0.01) {
+    if (night * rise > 0.01 && (!shot || shot.moon)) {
       const high = skyHeight(cam, sky.beside ? mix(sky.top, sky.bottom, 0.42) : mix(sky.top, sky.bottom, 0.5), SKY_DEPTH);
       const across = (sky.beside ? (words.titleRight + (width - words.titleRight) * 0.45) / width : 0.3) - 0.5;
       const away = (across * width * dpr * (DISTANCE + SKY_DEPTH)) / cam.focal;
       g.uniform4f(disc.at("uDisc"), -away, mix(0.3, high, night * rise), SKY_DEPTH, (30 * dpr * (DISTANCE + SKY_DEPTH)) / cam.focal);
+      if (shot?.moon) hang(shot.moon);
       g.uniform1f(disc.at("uReach"), 1.2);
       g.uniform1f(disc.at("uMoon"), 1);
       g.uniform4f(disc.at("uColour"), colour.pale[0], colour.pale[1], colour.pale[2], night);
@@ -426,7 +478,7 @@ export async function createWorld(options: WorldOptions) {
     g.depthMask(true);
 
     // The land: ridge lines first, then the solid that hides what is behind it.
-    const grow = still ? 1 : clamp((now - born) / 2400, 0, 1);
+    const grow = still || shot ? 1 : clamp((now - born) / 2400, 0, 1);
     const ground = (program: Program) => {
       aim(program, cam);
       g.uniform4f(program.at("uArea"), AREA.columns, AREA.rows, CELL, TOP);
@@ -457,7 +509,7 @@ export async function createWorld(options: WorldOptions) {
     g.uniform4i(dots.at("uGrid"), grid[0], grid[1], -PAD.west, -PAD.north);
     g.uniform1f(dots.at("uStride"), stride);
     // By day it comes from low behind the Lion's Head side, by night from the bay.
-    const swing = still ? 0 : Math.sin(time / 14) * 0.2;
+    const swing = still ? 0 : Math.sin(time * 0.1) * 0.2;
     const sun = [mix(-0.8, 0.75, night) + swing, mix(0.42, 0.34, night), mix(0.36, -0.42, night)];
     const long = Math.hypot(...sun);
     g.uniform3fv(dots.at("uLight"), sun.map((n) => n / long));
@@ -476,11 +528,24 @@ export async function createWorld(options: WorldOptions) {
     g.drawArraysInstanced(g.POINTS, 0, cliffs[0] * cliffs[1], 5);
 
     // Clouds drift above the mountain; they never sit on it.
-    aim(specks, cam);
+    const flat = shot ? aimed(0, PITCH, [0, 0, 0], cam.kmPx, cam.centre, 1) : cam;
+    aim(specks, flat);
     g.uniform1f(specks.at("uTime"), time);
     const shown = clamp(cam.opening * 2 - 1, 0, 1);
     g.uniform4f(specks.at("uDot"), colour.dot[0], colour.dot[1], colour.dot[2], colour.dot[3] * 0.8 * shown);
-    for (const cloud of clouds) {
+    for (const [i, cloud] of clouds.entries()) {
+      if (shot) {
+        // Each one forms, drifts and thins out once in a loop, in turn.
+        const spot = shot.clouds?.[i];
+        if (!spot) continue;
+        const life = (time / LOOP + i / clouds.length) % 1;
+        const at = unproject(flat, [spot[0] + (life - 0.5) * 0.12, spot[1]], DISTANCE + CLOUD_DEPTH);
+        g.uniform3f(specks.at("uShift"), at[0], at[1], at[2]);
+        g.uniform4f(specks.at("uDot"), colour.dot[0], colour.dot[1], colour.dot[2], colour.dot[3] * 0.8 * clamp(Math.sin(life * Math.PI) * 4, 0, 1));
+        g.bindVertexArray(cloud.vao);
+        g.drawArrays(g.POINTS, 0, cloud.count);
+        continue;
+      }
       const x = ((((cloud.x - time * cloud.speed + 8) % 16) + 16) % 16) - 8;
       const high = skyHeight(cam, mix(sky.bottom, sky.top, cloud.up), CLOUD_DEPTH);
       g.uniform3f(specks.at("uShift"), x, high, CLOUD_DEPTH);
@@ -488,8 +553,10 @@ export async function createWorld(options: WorldOptions) {
       g.drawArrays(g.POINTS, 0, cloud.count);
     }
 
-    drawInk(cam, time);
+    drawInk(cam, time, shot);
     if (cam.opening > 0.9) drawCableCars(cam, time);
+
+    if (shot && !shot.beach) return;
 
     // Everything on the beach is nearer than all of that.
     g.clear(g.DEPTH_BUFFER_BIT);
@@ -511,7 +578,7 @@ export async function createWorld(options: WorldOptions) {
   }
 
   /** The cables and the birds, as thin shapes measured in pixels. */
-  function drawInk(cam: Camera, time: number) {
+  function drawInk(cam: Camera, time: number, shot?: Shot) {
     const points: number[] = [];
     const line = (a: number[], b: number[], thick: number) => {
       const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
@@ -521,14 +588,15 @@ export async function createWorld(options: WorldOptions) {
       corner(a, 1), corner(a, -1), corner(b, 1), corner(b, 1), corner(a, -1), corner(b, -1);
     };
     if (cam.opening > 0.9) line(toCanvas(cam, LOWER_STATION), toCanvas(cam, UPPER_STATION), 1.2 * dpr);
-    if (!still) {
+    if (shot ? shot.birds : !still) {
       const sky = openSky(cam);
       const across = (sky.beside ? (words.titleRight + (width - words.titleRight) * 0.6) / width : 0.72) - 0.5;
-      const birdsAt = [(-across * width * dpr) / cam.kmPx, skyHeight(cam, mix(sky.top, sky.bottom, sky.beside ? 0.85 : 0.35), 1)];
+      const flock = shot?.birds && unproject(cam, shot.birds, DISTANCE + 1);
+      const birdsAt = flock || [(-across * width * dpr) / cam.kmPx, skyHeight(cam, mix(sky.top, sky.bottom, sky.beside ? 0.85 : 0.35), 1), 1];
       for (let i = 0; i < 5; i++) {
         // They circle in the open sky, one behind the other.
-        const round = time * 0.32 - i * 0.42;
-        const at = [birdsAt[0] + Math.cos(round) * 0.55, birdsAt[1] + Math.sin(round * 0.7 + i) * 0.05, 1 + Math.sin(round) * 0.55];
+        const round = time * 0.3 - i * 0.42;
+        const at = [birdsAt[0] + Math.cos(round) * 0.55, birdsAt[1] + Math.sin(time * 0.2 + i * 0.7) * 0.05, birdsAt[2] + Math.sin(round) * 0.55];
         const body = toCanvas(cam, at);
         const wing = 0.075 * cam.kmPx;
         const flap = Math.sin(time * 9 + i * 1.7) * (Math.sin(time * 0.7 + i) > -0.2 ? 0.55 : 0.1) + 0.25;
@@ -547,7 +615,8 @@ export async function createWorld(options: WorldOptions) {
 
   /** Two cars on one cable: as one goes up, the other comes down. */
   function drawCableCars(cam: Camera, time: number) {
-    const ride = 0.5 - 0.5 * Math.cos(clamp(((time / 12) % 2) < 1 ? (time / 12) % 1 : 1 - ((time / 12) % 1), 0.04, 0.96) * Math.PI);
+    const trip = time / (LOOP / 6); // three times up and three times down in a loop
+    const ride = 0.5 - 0.5 * Math.cos(clamp(trip % 2 < 1 ? trip % 1 : 1 - (trip % 1), 0.04, 0.96) * Math.PI);
     for (const along of [ride, 1 - ride]) {
       const at = LOWER_STATION.map((n, i) => mix(n, UPPER_STATION[i], along));
       const [x, y, z] = toCanvas(cam, at);

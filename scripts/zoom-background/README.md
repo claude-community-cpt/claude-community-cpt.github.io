@@ -1,6 +1,7 @@
 # Zoom background videos
 
-The videos on the Downloads page (`public/downloads/`) are drawn by
+The two videos with Clawd on the Downloads page (`public/downloads/`; the 3D
+ones come from `scripts/studio/`) are drawn by
 `scene.html`, a 1920 by 1080 copy of the home page scene in which every moment
 of a 40 second loop can be drawn exactly. `render.cjs` photographs each frame
 in a browser and hands them to `ffmpeg` to make the video.

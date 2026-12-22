@@ -199,6 +199,9 @@ from across Table Bay and drawn in the site's dots.
   holds still with reduced motion.
 - No 3D library. The code is in `src/scripts/scene/`: `play.ts` is what
   happens, `world.ts` is what is drawn, `shaders.ts` is how.
+- The 3D wallpapers and Zoom backgrounds are the same mountain, drawn by
+  `scripts/studio/`. All its movement repeats after `LOOP` in `world.ts`, so a
+  video can end where it starts; keep any new movement in step with that.
 
 ## Accessibility checklist for a new page
 
