@@ -29,5 +29,11 @@
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
     "html-validate": "11.21.1"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
   }
 }
