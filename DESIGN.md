@@ -134,7 +134,7 @@ characters (`max-width: var(--measure)`).
 | Sticker | `<Sticker name="coffee" width={160} />`, or `sticker="coffee"` on `PageHead`. The Clawd stickers live in `src/assets/brand/stickers/` and the name is the file name. It leans towards the pointer, and clicking flips it like a coin. Set `--tilt` between -8deg and 8deg. They are there for fun: one or two per page, never on top of text. |
 | Spark | `<Spark size={24} />`. Takes the current text colour. |
 | Event row | `<EventRow event={event} />`. Built from an event file. |
-| Luma embed | `<LumaEmbed embedId="evt-…" title="…" />`. Rendered for upcoming events automatically. |
+| Luma embed | `<LumaEmbed embedId="evt-…" title="…" />`. Rendered for upcoming events automatically. A past event shows a "View on Luma" link instead. |
 | Gallery | `<Gallery folder="2026-08-27-claude-kickoff-build" />`. The photos of one event, shown on its page. A photo opens a full-screen view with previous and next arrows, arrow keys, swipe and a counter. |
 | Photo strip | `<PhotoStrip folder="…" href="…" label="…" />`. The first few photos as one link. Past event rows add it automatically. |
 | Year round-up | `<YearRoundup events={events} />`. One year of past events as picture cards on the home page, each a link to its event page. The first photo in the event's gallery is the picture; without photos the card shows the date. The year and the words are `SITE.roundup` in `src/lib.ts`. |

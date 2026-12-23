@@ -78,26 +78,31 @@ const around = [
       </section>
 
       {
-        data.luma && (
-          <section class="split split-frame">
-            <div class="stack">
-              <h2 class="title">{past ? "On Luma" : "Register"}</h2>
-              {!past && <p class="muted">Free. You register on Luma.</p>}
+        /* Once an event has ended Luma's frame only offers its waitlist, so a link is enough. */
+        data.luma &&
+          (past ? (
+            <section class="split split-frame">
+              <h2 class="title">On Luma</h2>
               <p>
-                {past ? (
-                  <a class="textlink" href={data.luma.url} target="_blank" rel="noopener">
-                    View on Luma
-                  </a>
-                ) : (
+                <a class="textlink" href={data.luma.url} target="_blank" rel="noopener">
+                  View on Luma
+                </a>
+              </p>
+            </section>
+          ) : (
+            <section class="split split-frame">
+              <div class="stack">
+                <h2 class="title">Register</h2>
+                <p class="muted">Free. You register on Luma.</p>
+                <p>
                   <a class="btn btn-primary" href={data.luma.url} target="_blank" rel="noopener">
                     {data.luma.label ?? "Register on Luma"}
                   </a>
-                )}
-              </p>
-            </div>
-            {data.luma.embedId && <LumaEmbed embedId={data.luma.embedId} title={data.title} past={past} />}
-          </section>
-        )
+                </p>
+              </div>
+              {data.luma.embedId && <LumaEmbed embedId={data.luma.embedId} title={data.title} />}
+            </section>
+          ))
       }
 
       {

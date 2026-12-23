@@ -41,7 +41,7 @@ export const SITE = {
     title: "2026 in Cape Town",
     text: "Our first year, from the first meetup in August to coffee in December. Thank you to everyone who came.",
   },
-  repo: "https://github.com/claude-community-cpt/claude-cape-town-community-site",
+  repo: "https://github.com/claude-community-cpt/claude-community-cpt.github.io",
 } as const;
 
 const TZ = "Africa/Johannesburg";
