@@ -10,6 +10,8 @@ import YearRoundup from "../components/YearRoundup.astro";
 import Gallery from "../components/Gallery.astro";
 import Spark from "../components/Spark.astro";
 import Sticker from "../components/Sticker.astro";
+import Climb from "../components/Climb.astro";
+import Command from "../components/Command.astro";
 import { getEvents } from "../lib";
 
 const { all } = await getEvents();
@@ -119,6 +121,13 @@ const space = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
       <Spark size={40} />
       <Sticker name="clawd" width={120} />
     </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="sg-climb">
+    <h2 class="heading" id="sg-climb">The climb and a command</h2>
+    <p class="lede">From the build day page, where a script walks Clawd up the trail and copies the command.</p>
+    <Climb />
+    <Command code="claude --version" what="the check command" />
   </section>
 
   <section class="section section-coral" aria-labelledby="sg-calendar">

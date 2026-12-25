@@ -28,7 +28,7 @@ const formats = [
   { icon: iconTalk, name: "Conversations", text: "Open-format discussion. Bring questions, compare workflows, talk through what's working. The lowest-pressure way in." },
   { icon: iconMeetup, name: "Meetups", text: "Talks, demos, and networking. See what Cape Town builders are shipping with Claude, then go meet them." },
   { icon: globe, name: "Workshops", text: "Laptops open, hands on keyboards. Learn by building and leave with something working." },
-  { icon: iconBuild, name: "Build Days", text: "A whole morning to build. Bring an idea, pair up, and show what you made before you leave." },
+  { icon: iconBuild, name: "Build Days", text: "A whole morning to build. Bring an idea, pair up, and show what you made before you leave.", link: { href: "/build/", label: "Get set up" } },
   { icon: iconLab, name: "Impact Labs", text: "Working sessions that point Claude at real community problems. Ship something that matters in an afternoon." },
 ];
 
@@ -182,6 +182,11 @@ const hosts = [
               </span>
               <h3 class="title">{f.name}</h3>
               <p class="muted">{f.text}</p>
+              {f.link && (
+                <p>
+                  <a class="textlink" href={f.link.href}>{f.link.label}</a>
+                </p>
+              )}
             </li>
           ))
         }

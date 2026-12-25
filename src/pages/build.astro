@@ -1,0 +1,517 @@
+---
+// The build day page: five stops up Table Mountain, from an empty laptop to a
+// demo. "Build day page" in DESIGN.md explains it.
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Climb from "../components/Climb.astro";
+import ClimbStep from "../components/ClimbStep.astro";
+import Command from "../components/Command.astro";
+import Sticker from "../components/Sticker.astro";
+import { fixes } from "../fixes";
+import { prompts, openInClaudeCode } from "../prompts";
+import { SITE } from "../lib";
+
+const docs = "https://code.claude.com/docs/en";
+const mac = "curl -fsSL https://claude.ai/install.sh | bash";
+
+const systems = [
+  { id: "mac", name: "Mac", open: "Press Command and Space, type Terminal and press Enter.", code: mac },
+  {
+    id: "windows",
+    name: "Windows",
+    open: "Press Windows and X, then choose Terminal or PowerShell. The line should start with PS.",
+    code: "irm https://claude.ai/install.ps1 | iex",
+  },
+  { id: "linux", name: "Linux", open: "Press Ctrl, Alt and T on most systems.", code: mac },
+];
+
+const firstWords = "Hello Claude. I am at a build day in Cape Town and I am new to this. In three short sentences, what can you help me make today?";
+---
+
+<Base
+  title="Build day"
+  description="Get ready for a Claude build day in Cape Town: install Claude Code, load your credits, find an idea, and share what you made. Five steps, with help when you get stuck."
+>
+  <PageHead title="Build day" lede="From an empty laptop to a demo on the big screen, in five stops up Table Mountain. Do the first two at home and you can start building when you arrive." />
+
+  <div class="wrap route" data-route>
+    <aside class="view" aria-label="Your climb">
+      <Climb />
+      <p class="extras small">
+        <a href="#stuck">Stuck?<span class="long"> Get help</span></a>
+      </p>
+    </aside>
+
+    <div class="steps">
+      <ClimbStep id="install">
+        <p>Claude Code is Claude working on your own computer. It writes the code, runs it and fixes it, and you say what you want.</p>
+        <p class="on-phone small">You do this on your laptop. Open <strong>claudecapetown.com/build</strong> there and carry on.</p>
+
+        <fieldset class="systems">
+          <legend class="small">My computer is a</legend>
+          <div class="choices">
+            {
+              systems.map((s, i) => (
+                <label class="choice">
+                  <input type="radio" name="system" value={s.id} checked={i === 0} />
+                  <span>{s.name}</span>
+                </label>
+              ))
+            }
+          </div>
+          {
+            systems.map((s) => (
+              <ol class:list={["todo", "system", `for-${s.id}`]}>
+                <li>
+                  <p><strong>Open a terminal.</strong> {s.open}</p>
+                </li>
+                <li>
+                  <p><strong>Paste this and press Enter.</strong></p>
+                  <Command code={s.code} what={`the install command for ${s.name}`} />
+                  <p class="small muted">It stays quiet while it downloads. Wait for "Claude Code successfully installed!".</p>
+                </li>
+                <li>
+                  <p><strong>Open a new terminal and check.</strong> You should see a version number.</p>
+                  <Command code="claude --version" what="the check command" />
+                </li>
+              </ol>
+            ))
+          }
+        </fieldset>
+        <p class="small muted">
+          New to the terminal? Anthropic has a <a href={`${docs}/terminal-guide`} target="_blank" rel="noopener">short guide</a>. If you
+          have a paid Claude plan, the <a href={`${docs}/desktop-quickstart`} target="_blank" rel="noopener">desktop app</a> has Claude
+          Code too, with no terminal at all.
+        </p>
+      </ClimbStep>
+
+      <ClimbStep id="account">
+        <p>
+          When an event comes with free credits, they go to an organisation in the <strong>Claude Console</strong>. That is separate
+          from the Claude app, even with the same email address. It catches more people out than anything else on the day.
+        </p>
+        <ol class="todo">
+          <li><p>Go to <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a> and sign in or make an account.</p></li>
+          <li><p>If it asks, create an organisation. Your own name is fine.</p></li>
+          <li>
+            <p>
+              Open <a href="https://platform.claude.com/settings/organization" target="_blank" rel="noopener">Settings, then Organization</a>{" "}
+              and find your Organization ID. Keep it handy, a host may ask for it.
+            </p>
+          </li>
+          <li><p>Stop there. You don't need to buy any credits for the day.</p></li>
+        </ol>
+        <p class="small muted">Already pay for Claude? A paid plan includes Claude Code, so you can use that instead. The free plan doesn't.</p>
+      </ClimbStep>
+
+      <ClimbStep id="hello">
+        <ol class="todo">
+          <li>
+            <p><strong>Load your credits.</strong> The hosts share a link on the day. Open it and choose the organisation you made.</p>
+            <p class="small muted">
+              Check that they arrived under{" "}
+              <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">Billing in the Console</a>.
+            </p>
+          </li>
+          <li>
+            <p><strong>Start Claude Code in a new folder.</strong></p>
+            <Command code="mkdir my-demo; cd my-demo; claude" what="the start command" />
+          </li>
+          <li>
+            <p><strong>Sign in.</strong> Choose "Anthropic Console account", then sign in with it in the browser. On a paid Claude plan, choose that instead.</p>
+            <p class="small muted">Browser didn't open? Press C to copy the address and paste it in yourself.</p>
+          </li>
+          <li>
+            <p><strong>Say hello.</strong> Your first message also switches on the "Open in Claude Code" buttons at the next stop.</p>
+            <Command code={firstWords} what="the first message" words />
+          </li>
+        </ol>
+      </ClimbStep>
+
+      <ClimbStep id="build">
+        <p>Pick a starting point. The button opens Claude Code with the words filled in, and nothing is sent until you press Enter.</p>
+        <ul class="prompts">
+          {
+            prompts.map((p) => (
+              <li data-command>
+                <h3 class="title">{p.name}</h3>
+                <p class="muted">{p.about}</p>
+                <details class="full">
+                  <summary class="small">Read the prompt</summary>
+                  <p class="small" data-code>{p.text}</p>
+                </details>
+                <p class="actions">
+                  <a class="btn btn-outline btn-sm not-phone" href={openInClaudeCode(p.text)}>
+                    Open in Claude Code<span class="visually-hidden">: {p.name}</span>
+                  </a>
+                  <button class="btn btn-outline btn-sm needs-js" type="button" data-copy>
+                    <span data-label>Copy</span><span class="visually-hidden"> the prompt: {p.name}</span>
+                  </button>
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="tips">
+          <h3 class="title">What works on the day</h3>
+          <ul>
+            <li>Small and finished beats big and nearly.</li>
+            <li>Get something on the screen in the first half hour, then make it better.</li>
+            <li>When something breaks, paste the error to Claude. You don't have to understand it first.</li>
+            <li>Practise your two minutes before you add one more thing.</li>
+          </ul>
+        </div>
+      </ClimbStep>
+
+      <ClimbStep id="show">
+        <p>You get two minutes at the big screen. Say what it is, show it working, and tell us what surprised you.</p>
+        <p><strong>Then add it to the community's collection.</strong> In Claude Code, in your project's folder, paste these one at a time.</p>
+        <Command code="/plugin install build-day --marketplace claude-community-cpt/build-days" what="the line that adds the build day skill" />
+        <Command code="/build-day:add-demo" what="the line that adds your demo" />
+        <p>
+          Claude asks you a few questions, writes your demo's page, looks for passwords and keys, and opens a pull request on GitHub once
+          you say yes. A host has a look and merges it. It is public, so use whatever name you like.
+        </p>
+        <p class="small muted">
+          No GitHub account? Show a host and they will help. You can also{" "}
+          <a href="https://form.typeform.com/to/SygLMeAD" target="_blank" rel="noopener">tell Anthropic about it</a> with their build day form.
+        </p>
+      </ClimbStep>
+
+      <section class="summit" data-summit hidden aria-labelledby="summit-title">
+        <Sticker name="happy" width={110} />
+        <div class="stack">
+          <h2 class="heading" id="summit-title">You made it to the top</h2>
+          <p class="muted">Look back at the empty laptop you started with. Now go and see what everyone else made.</p>
+          <p><a class="textlink" href="https://github.com/claude-community-cpt/build-days" target="_blank" rel="noopener">See the build day demos</a></p>
+        </div>
+      </section>
+      <p class="restart small" data-again hidden><button class="again" type="button">Clear my progress and start again</button></p>
+    </div>
+  </div>
+
+  <section class="section section-alt" id="stuck" aria-labelledby="stuck-title">
+    <div class="wrap stuck">
+      <div class="stack">
+        <h2 class="heading" id="stuck-title">Stuck?</h2>
+        <p class="lede">Everyone gets stuck on setup at least once. Paste what you see and we will look for the fix.</p>
+        <label class="field needs-js">
+          <span class="field-label">What does the screen say?</span>
+          <textarea class="field-input" rows="4" spellcheck="false" autocomplete="off" aria-describedby="stuck-note" placeholder="zsh: command not found: claude" data-error></textarea>
+        </label>
+        <p class="small muted needs-js" id="stuck-note">It is checked here in your browser and never sent anywhere.</p>
+      </div>
+
+      <div class="answers">
+        <p class="title" role="status" data-answer>The usual ones</p>
+        <div data-fixes>
+          {
+            fixes.map((f) => (
+              <details class="fix" data-fix={f.id}>
+                <summary>{f.title}</summary>
+                <div class="fix-body">
+                  <p>{f.todo}</p>
+                  {f.commands?.map((c) => (
+                    <div>
+                      <p class="small muted">{c.label}</p>
+                      <Command code={c.code} what={`the fix for ${c.label}`} />
+                    </div>
+                  ))}
+                </div>
+              </details>
+            ))
+          }
+        </div>
+        <div class="ask stack" data-ask hidden>
+          <p>
+            Ask Claude. This copies a question with your error in it, ready to paste into{" "}
+            <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>. The free plan is fine for this.
+          </p>
+          <p><button class="btn btn-primary" type="button" data-ask-copy><span data-label>Copy the question</span></button></p>
+        </div>
+        <p class="small muted">
+          On the day, wave at a host or ask the person next to you. From home, try the{" "}
+          <a href={SITE.discord} target="_blank" rel="noopener">community Discord</a> or Anthropic's{" "}
+          <a href={`${docs}/troubleshoot-install`} target="_blank" rel="noopener">full list of fixes</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import "../scripts/build-day";
+</script>
+
+<style>
+  .route {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-6) clamp(2rem, 5vw, 5rem);
+    align-items: start;
+    padding-bottom: var(--section);
+  }
+  .view {
+    position: sticky;
+    top: 6rem;
+    --climb-height: clamp(14rem, 36vh, 20rem);
+  }
+  .view :global(.climb) {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .extras {
+    padding: var(--space-3) var(--space-4);
+  }
+  .restart {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .again {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent-text);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .steps {
+    border-bottom: 1px solid var(--line);
+  }
+  .steps > :global(:first-child) {
+    border-top: 0;
+  }
+
+  .systems {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .systems legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
+    font-weight: 500;
+  }
+  .choices {
+    display: flex;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+  .choice {
+    position: relative;
+  }
+  .choice input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .choice span {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--space-4);
+    border: 1px solid var(--text-faint);
+    border-radius: var(--radius-pill);
+    font: 600 var(--text-small) var(--font-label);
+  }
+  .choice input:checked + span {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+  }
+  .choice input:focus-visible + span {
+    box-shadow: var(--focus);
+  }
+  /* The instructions for the chosen computer. */
+  .todo.system {
+    display: none;
+  }
+  .systems:has([value="mac"]:checked) .for-mac,
+  .systems:has([value="windows"]:checked) .for-windows,
+  .systems:has([value="linux"]:checked) .for-linux {
+    display: grid;
+  }
+
+  .todo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: todo;
+  }
+  .todo > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-left: var(--space-6);
+    counter-increment: todo;
+  }
+  .todo > li::before {
+    content: counter(todo) ".";
+    position: absolute;
+    left: 0;
+    color: var(--accent-text);
+    font: 600 var(--text-body) / var(--leading-body) var(--font-label);
+  }
+
+  .on-phone {
+    display: none;
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--line-strong);
+    border-radius: var(--radius-md);
+  }
+  @media (max-width: 48rem) and (pointer: coarse) {
+    .on-phone {
+      display: block;
+    }
+    .not-phone {
+      display: none;
+    }
+  }
+  :global(html:not(.js)) .needs-js {
+    display: none;
+  }
+
+  .prompts {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .prompts li {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+  .full summary {
+    width: fit-content;
+    padding-block: var(--space-1);
+    color: var(--accent-text);
+    cursor: pointer;
+  }
+  .full p {
+    margin-top: var(--space-2);
+  }
+  .tips {
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--bg-alt);
+  }
+  .tips ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    padding-left: 1.2em;
+  }
+
+  .summit {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding-block: var(--space-7);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: var(--climb-clear, 6rem);
+  }
+
+  .stuck {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-6) clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .stuck textarea {
+    font-family: var(--font-mono);
+  }
+  .answers {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .fix {
+    border-top: 1px solid var(--line);
+  }
+  .fix:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .fix summary {
+    padding-block: var(--space-3);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .fix-body {
+    display: grid;
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+  }
+  .fix-body > * {
+    min-width: 0;
+  }
+  .fix :global(.command) {
+    background: var(--bg);
+  }
+
+  @media (max-width: 60rem) {
+    .route,
+    .stuck {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* On a phone the mountain is a strip that stays at the top while you read,
+       so the site header scrolls away on this page. */
+    :global(.site-header:has(~ main .climb)) {
+      position: static;
+    }
+    .route {
+      --climb-clear: 13rem;
+    }
+    .view {
+      --climb-height: 7.5rem;
+      top: 0;
+      z-index: 10;
+      margin-inline: calc(-1 * var(--gutter));
+      border-block: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .view :global(.climb) {
+      border: 0;
+      border-radius: 0;
+    }
+    .view :global(.words) {
+      padding: var(--space-2) var(--gutter);
+    }
+    .view :global([data-place]) {
+      font-size: var(--text-body);
+    }
+    .view :global(.where) {
+      gap: 0 var(--space-2);
+    }
+    /* "Stuck?" sits in the strip, where the count is on a wide screen. */
+    .view :global([data-count]) {
+      display: none;
+    }
+    .long {
+      display: none;
+    }
+    .extras {
+      position: absolute;
+      right: var(--gutter);
+      bottom: 0;
+      z-index: 1;
+      padding: var(--space-2) 0;
+    }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+// Something to paste, with a Copy button. src/scripts/build-day.ts copies it.
+interface Props {
+  code: string;
+  /** Said to screen readers after "Copy": "the install command". */
+  what: string;
+  /** Words rather than a command: shown in the body font. */
+  words?: boolean;
+}
+const { code, what, words = false } = Astro.props;
+---
+
+<div class:list={["command", { words }]} data-command>
+  <pre tabindex="0" aria-label={what}><code data-code>{code}</code></pre>
+  <button class="btn btn-outline btn-sm" type="button" data-copy><span data-label>Copy</span><span class="visually-hidden">{" "}{what}</span></button>
+</div>
+
+<style>
+  .command {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--bg-alt);
+  }
+  pre {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding-block: var(--space-2);
+    overflow-x: auto;
+    font: 400 var(--text-small) / 1.6 var(--font-mono);
+  }
+  code {
+    font: inherit;
+  }
+  .words {
+    align-items: flex-end;
+  }
+  .words pre {
+    font-family: var(--font-body);
+    white-space: pre-wrap;
+  }
+  .btn {
+    flex: none;
+    min-width: 5.25rem;
+  }
+  :global(html:not(.js)) .btn {
+    display: none;
+  }
+</style>

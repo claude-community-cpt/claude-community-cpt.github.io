@@ -106,6 +106,17 @@ const around = [
       }
 
       {
+        !past && ["Build Day", "Workshop"].includes(data.format) && (
+          <section class="split split-frame">
+            <h2 class="title">Before you come</h2>
+            <p>
+              Bring a laptop, and <a href="/build/">set up Claude Code at home</a>. It takes about ten minutes and leaves you more time to build.
+            </p>
+          </section>
+        )
+      }
+
+      {
         (data.slides.length > 0 || data.photos) && (
           <section class="split split-frame">
             <h2 class="title">From the day</h2>
