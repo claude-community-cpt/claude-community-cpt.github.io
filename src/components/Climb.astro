@@ -25,7 +25,7 @@ const shore = "M-600,340 L-600,290 C200,274 420,292 720,286 C1010,280 1240,292 2
         <circle class="dot" cx="2" cy="2" r="1.5"></circle>
       </pattern>
     </defs>
-    <circle class="sun" cx="980" cy="0" r="34" data-sun></circle>
+    <circle class="sun" cx="1004" cy="0" r="34" data-sun></circle>
     <path class="land" d={skyline}></path>
     <path d={skyline} fill="url(#climb-dots)"></path>
     <path class="ridge" d={skyline}></path>
@@ -137,9 +137,7 @@ const shore = "M-600,340 L-600,290 C200,274 420,292 720,286 C1010,280 1240,292 2
     stroke-width: 3;
     stroke-linejoin: round;
   }
-  .climb[data-done="1"] .sun {
-    translate: 0 190px;
-  }
+  /* It stays behind the mountain at the first stop, or it would sit on Clawd's head. */
   .climb[data-done="2"] .sun {
     translate: 0 140px;
   }

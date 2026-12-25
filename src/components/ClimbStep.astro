@@ -45,6 +45,7 @@ const last = index === stops.length - 1;
     display: none;
   }
   .number {
+    position: relative;
     display: grid;
     grid-row: span 2;
     place-items: center;
@@ -63,6 +64,9 @@ const last = index === stops.length - 1;
   /* A tick drawn from two sides of a box. */
   .is-done .number::after {
     content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
     width: 0.5rem;
     height: 1rem;
     border: solid var(--on-accent);
