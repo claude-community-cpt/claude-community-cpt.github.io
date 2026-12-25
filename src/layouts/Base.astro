@@ -24,9 +24,11 @@ interface Props {
   image?: string;
   /** For short links: send visitors straight on to this address. */
   forwardTo?: string;
+  /** A full-screen story (see "The story page" in DESIGN.md): it brings its own bar in the "header" slot and has the same look in both themes. */
+  story?: boolean;
 }
 
-const { title, description = SITE.description, noindex = false, schema = [], shareTitle, image = "/og.png", forwardTo } = Astro.props;
+const { title, description = SITE.description, noindex = false, schema = [], shareTitle, image = "/og.png", forwardTo, story = false } = Astro.props;
 const isHome = Astro.url.pathname === "/";
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
 const ogTitle = shareTitle ?? fullTitle;
@@ -80,7 +82,7 @@ const csp = [
 ---
 
 <!doctype html>
-<html lang="en-ZA">
+<html lang="en-ZA" class={story ? "story" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -112,8 +114,16 @@ const csp = [
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)" />
+    {
+      story ? (
+        <meta name="theme-color" content="#d97757" />
+      ) : (
+        <>
+          <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
+          <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)" />
+        </>
+      )
+    }
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
@@ -127,7 +137,7 @@ const csp = [
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
+    <slot name="header"><Header /></slot>
     <main id="main">
       <slot />
     </main>

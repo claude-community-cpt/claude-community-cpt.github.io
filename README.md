@@ -44,6 +44,7 @@ src/
   styles/           tokens.css (design tokens) and global.css (shared styles)
   scripts/forms.ts  sends the four forms
   scripts/scene/    the 3D Table Mountain on the home page (see DESIGN.md)
+  scripts/story/    the 2026 story at /2026/: its 3D scene, card and music (see DESIGN.md)
   assets/           images that the build resizes
 public/             files copied as they are: CNAME, robots.txt, fonts, favicon
   downloads/        the wallpapers and Zoom background videos offered on the Downloads page
@@ -132,6 +133,14 @@ courtesy of the U.S. Geological Survey, from the public
 [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS. The
 website itself never calls them.
 
+## The 2026 story
+
+`claudecapetown.com/2026` is the community's first year as a full-screen story,
+linked from the round-up on the home page. The words, photos and numbers are in
+`src/pages/2026.astro`, so they can be edited like any other page. It ends with
+a card visitors can save; the card is drawn in their own browser and nothing
+they type is sent anywhere.
+
 ## Search engines, AI assistants and link previews
 
 - `public/robots.txt` welcomes every crawler, AI ones included, and points to
@@ -145,7 +154,9 @@ website itself never calls them.
 - Titles, descriptions, link-preview tags and the data Google reads are set in
   `src/layouts/Base.astro`; the event ones come from `src/lib.ts`.
 - Link-preview pictures are drawn by `node scripts/make-og.mjs`: one for the
-  site (`public/og.png`) and one per event (`public/og/`). WhatsApp remembers
+  site (`public/og.png`) and one per event (`public/og/`). The 2026 story's is a
+  picture of its first screen: `node scripts/make-og-story.mjs`, after
+  `npm run build`. WhatsApp remembers
   the first preview it saw for a link, so to test a change add `?v=2` to the
   address.
 - The icons `favicon.ico` and `favicon-96.png` are drawn from `favicon.svg` by

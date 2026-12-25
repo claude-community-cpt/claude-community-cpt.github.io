@@ -27,6 +27,7 @@ The community is run by volunteer Claude Community Ambassadors. It is not run by
 - [Events](${url("/events/", site)}): Every upcoming and past event, with dates, venues and links to register
 - [Join](${url("/join/", site)}): How to take part. There is nothing to sign up for: come to an event
 - [Downloads](${url("/downloads/", site)}): Free wallpapers and animated Zoom backgrounds, each in a day and a night version
+- [Cape Town 2026, wrapped](${url("/2026/", site)}): The community's first year as an interactive story, with a card to make and keep at the end
 - [Give a talk](${url("/speak/", site)}): How to offer a ten-minute talk or demo. First-time speakers are welcome
 - [Host or support an event](${url("/partner/", site)}): How to offer a room, food and drink, or prizes
 

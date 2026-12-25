@@ -1,9 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
+import sharp from "sharp";
 import { isLive } from "../src/scripts/form-ids";
 
 // Every page of the site. Add new pages here.
-const pages = ["/", "/events/", "/speak/", "/partner/", "/join/", "/downloads/", "/privacy/", "/404.html"];
+const pages = ["/", "/events/", "/speak/", "/partner/", "/join/", "/downloads/", "/privacy/", "/2026/", "/404.html"];
 
 function isLuma(url: string) {
   try {
@@ -39,7 +41,8 @@ for (const path of pages) {
       await page.goto(path);
 
       await expect(page.locator("h1")).toHaveCount(1);
-      await expect(page.locator("header.site-header")).toBeVisible();
+      // The story has a bar of its own in place of the site header.
+      await expect(page.locator(path === "/2026/" ? "header.story-bar" : "header.site-header")).toBeVisible();
       await expect(page.locator("footer.site-footer")).toBeVisible();
 
       // Nothing may be wider than the screen.
@@ -115,7 +118,7 @@ test("robots.txt lets every crawler in and points to the sitemap", async ({ requ
 
 test("the sitemap lists every real page and no short links", async ({ request }) => {
   const sitemap = await (await request.get("/sitemap-0.xml")).text();
-  for (const path of ["/", "/events/", "/events/2026-12-05-claude-and-coffee/", "/join/", "/speak/", "/partner/", "/privacy/"]) {
+  for (const path of ["/", "/events/", "/events/2026-12-05-claude-and-coffee/", "/join/", "/speak/", "/partner/", "/privacy/", "/2026/"]) {
     expect(sitemap, path).toContain(`<loc>https://claudecapetown.com${path}</loc>`);
   }
   for (const path of ["/gallery/", "/demos/", "/404/"]) {
@@ -229,6 +232,14 @@ test("event photos open full size, step through and close with Escape", async ({
   await page.keyboard.press("Escape");
   await expect(box).toBeHidden();
   await expect(links.last()).toBeFocused();
+});
+
+test("the coffee morning's photographer is credited beside the photos", async ({ page }) => {
+  for (const [path, part] of [["/events/2026-12-05-claude-and-coffee/", "#photos"], ["/2026/", "#coffee"]]) {
+    await page.goto(path);
+    await expect(page.locator(part), path).toContainText("Photos by Elan van Biljon");
+    await expect(page.locator(part).getByRole("link", { name: "@my.lovely.limbo" }), path).toHaveAttribute("href", "https://www.instagram.com/my.lovely.limbo/");
+  }
 });
 
 test("the full-screen photo view has no accessibility violations", async ({ page }) => {
@@ -574,4 +585,185 @@ test("the Downloads page points out the wallpaper size for this screen", async (
     await expect(page.locator(`[data-fit][data-size="${size}"]`)).toHaveCount(pictures);
     await page.close();
   }
+});
+
+/* ---- The 2026 story ---- */
+
+const chapter = (page: Page, id: string) => page.evaluate((to) => document.getElementById(to)!.scrollIntoView({ behavior: "instant" }), id);
+
+test("the home page leads to the 2026 story, and the story leads home", async ({ page }) => {
+  await page.goto("/");
+  // Once the round-up moves on to another year (SITE.roundup), its link does too.
+  const link = page.locator('#roundup a[href="/2026/"]');
+  if (await link.count()) {
+    await link.click();
+    await expect(page).toHaveURL(/\/2026\/$/);
+  } else await page.goto("/2026/");
+  await page.getByRole("link", { name: "Claude Community Cape Town, home" }).click();
+  await expect(page).toHaveURL(/4321\/$/);
+});
+
+test("a shared link to the story has its own picture", async ({ page, request }) => {
+  await page.goto("/2026/");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Cape Town 2026, wrapped | Claude Community Cape Town");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(image).toBe("https://claudecapetown.com/og/2026.png");
+  expect((await request.get(new URL(image!).pathname)).status()).toBe(200);
+});
+
+test("every chapter of the story is readable, whatever the theme", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+  await page.goto("/2026/");
+  const ids = await page.locator(".chapter").evaluateAll((all) => all.map((one) => one.id));
+  // One step in the bar for each chapter, in the same order.
+  expect(await page.locator(".steps a").evaluateAll((all) => all.map((one) => one.getAttribute("href")!.slice(1)))).toEqual(ids);
+  for (const id of ids) {
+    await chapter(page, id);
+    await expect(page.locator(`.steps a[href="#${id}"]`)).toHaveAttribute("aria-current", "step");
+    const axe = await new AxeBuilder({ page }).include(`#${id}`).include(".story-bar").withRules(["color-contrast", "target-size"]).analyze();
+    expect(axe.violations.map((v) => `${id}, ${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
+  }
+});
+
+/** Presses Save and gives the file, after checking that it is a card. */
+async function saveCard(page: Page) {
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save the card" }).click()]);
+  expect(download.suggestedFilename()).toBe("claude-cape-town-2026.png");
+  const file = readFileSync(await download.path());
+  const { format, width, height } = await sharp(file).metadata();
+  expect([format, width, height]).toEqual(["png", 1080, 1350]);
+  await expect(page.locator("#save-note")).toContainText("Look in your downloads");
+  return file;
+}
+
+test("the story's card downloads, with what the visitor chose", async ({ page }) => {
+  const errors = watchConsole(page);
+  // Without 3D the same choices always draw the same card, so two cards can be compared.
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext as (...all: unknown[]) => unknown;
+    Object.assign(HTMLCanvasElement.prototype, {
+      getContext(this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        return kind.startsWith("webgl") ? null : real.call(this, kind, ...rest);
+      },
+    });
+  });
+  await page.goto("/2026/");
+  await chapter(page, "card");
+  const picture = page.locator("#picture img");
+  await expect(picture).toHaveAttribute("alt", /0 of 5 events/);
+  await page.getByRole("checkbox", { name: "Build Day" }).check();
+  await page.getByRole("checkbox", { name: "Claude & Coffee" }).check();
+  await page.getByRole("radio", { name: "Night" }).check();
+  const nameless = await saveCard(page);
+  await expect(picture).toHaveAttribute("alt", /2 of 5 events/);
+  // The corner has the colour of the night sky, --night in tokens.css.
+  const corner = await sharp(nameless).extract({ left: 4, top: 4, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
+  expect([...corner]).toEqual([0x1a, 0x19, 0x17]);
+
+  // Straight from the last letter to Save, without waiting for the card to be drawn again.
+  await page.getByRole("textbox", { name: "Your name" }).fill("Thandi");
+  const named = await saveCard(page);
+  expect(named.equals(nameless)).toBe(false);
+  // The file is the card on the page.
+  expect(await picture.getAttribute("src")).toBe(`data:image/png;base64,${named.toString("base64")}`);
+  expect(errors).toEqual([]);
+});
+
+test("the story's agent fetches every strawberry, and the tables mix", async ({ page }) => {
+  // With reduced motion the loop takes about eight seconds.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/2026/");
+  await chapter(page, "agents");
+  await page.getByRole("button", { name: "Run the agent" }).click();
+  await expect(page.locator("#log")).toHaveText("Three strawberries, three times round the loop.", { timeout: 20_000 });
+
+  await chapter(page, "tables");
+  const met = async () => Number((await page.locator("#met").textContent())!.match(/met (\d+)/)![1]);
+  const first = await met();
+  await page.getByRole("button", { name: "Next round" }).click();
+  expect(await met()).toBeGreaterThan(first);
+});
+
+test("the story in 3D: the arrow leads through it and a photo opens", async ({ page }) => {
+  const errors = watchConsole(page);
+  await page.addInitScript(() => Object.assign(window, { force3d: true }));
+  await page.goto("/2026/");
+  await expect(page.locator("html")).toHaveClass(/is-3d/, { timeout: 15_000 });
+  await expect(page.locator("#scene")).toBeVisible();
+  await page.getByRole("button", { name: "Next chapter" }).click();
+  await expect(page.locator('.steps a[href="#kickoff"]')).toHaveAttribute("aria-current", "step");
+  await page.locator("#kickoff .prints a").first().click();
+  await expect(page.locator("#viewer img")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#viewer")).not.toBeVisible();
+  // From the keyboard, the arrow takes the focus along.
+  await page.locator("#next").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#build-day h2")).toBeFocused();
+  await chapter(page, "card");
+  await saveCard(page);
+  expect(errors).toEqual([]);
+});
+
+// A phone's address bar makes the window shorter than 100lvh while it shows, and
+// taller than 100svh once it is gone. A test browser has no such bar, so these
+// two change the stylesheet to match.
+const BAR = 84;
+async function withBar(page: Page, unit: string, height: string) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => Object.assign(window, { force3d: true }));
+  await page.route(/\.css$/, async (route) => {
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, body: (await answer.text()).replaceAll(unit, height) });
+  });
+}
+
+test("the story in 3D stands in the same place while a phone's address bar shows", async ({ context }) => {
+  const size = { width: 390, height: 664 };
+  /** Pictures of the scene alone, with the canvas this tall. */
+  async function scenes(canvas: string) {
+    const page = await context.newPage();
+    await page.setViewportSize(size);
+    await withBar(page, "100lvh", canvas);
+    await page.goto("/2026/");
+    await expect(page.locator("html")).toHaveClass(/is-3d/, { timeout: 15_000 });
+    const tall = await page.locator("#scene").evaluate((scene) => scene.clientHeight);
+    const pictures: Buffer[] = [];
+    for (const id of ["kickoff", "agents", "tables", "next-year"]) {
+      await chapter(page, id);
+      await expect(page.locator(`.steps a[href="#${id}"]`)).toHaveAttribute("aria-current", "step");
+      await page.waitForTimeout(700);
+      // The words are in the same place anyway, and the seats at the tables are drawn by lot.
+      const words = (opacity: string) => page.locator(".chapter").evaluateAll((all, to) => all.forEach((one) => ((one as HTMLElement).style.opacity = to)), opacity);
+      await words("0");
+      await expect(page.locator(`#${id}`)).toHaveCSS("opacity", "0");
+      pictures.push(await sharp(await page.screenshot()).resize(98, 166).greyscale().raw().toBuffer());
+      await words("");
+    }
+    await page.close();
+    return { tall, pictures };
+  }
+  const plain = await scenes("100vh");
+  const behind = await scenes(`calc(100vh + ${BAR}px)`);
+  expect([plain.tall, behind.tall]).toEqual([size.height, size.height + BAR]);
+  const apart = plain.pictures.map((picture, n) => picture.reduce((sum, level, i) => sum + Math.abs(level - behind.pictures[n][i]), 0) / picture.length);
+  expect(Math.max(...apart), `how far apart: ${apart.map((n) => n.toFixed(1)).join(", ")}`).toBeLessThan(3);
+});
+
+test("the story's sound button and arrow stay in the last chapter once a phone's address bar is gone", async ({ page }) => {
+  await withBar(page, "100svh", `calc(100vh - ${BAR}px)`);
+  await page.goto("/2026/");
+  await chapter(page, "next-year");
+  await expect(page.locator('.steps a[href="#next-year"]')).toHaveAttribute("aria-current", "step");
+  await expect(page.locator("#sound")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Back to the start" })).toBeVisible();
+});
+
+test("without JavaScript the story is still a page to read", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto("/2026/");
+  await expect(page.getByRole("heading", { name: "It started with cookies" })).toBeVisible();
+  await expect(page.locator("#begin, #run, #card")).toHaveCount(3);
+  for (const id of ["#begin", "#run", "#card", "#sound", "#next"]) await expect(page.locator(id)).toBeHidden();
+  await page.close();
 });

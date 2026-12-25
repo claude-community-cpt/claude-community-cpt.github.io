@@ -1,0 +1,304 @@
+---
+// "Cape Town 2026, wrapped": the community's first year as a full-screen story
+// that you scroll or tap through, over a 3D Table Mountain with Clawd as the
+// guide. The words are here. What happens is in src/scripts/story/, and
+// DESIGN.md has a section on it ("The story page").
+import { getImage } from "astro:assets";
+import { getEntry } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { photosIn } from "../photos";
+import { SITE } from "../lib";
+import "../styles/story.css";
+
+// One line in the bar for each chapter, in the order they stand on the page.
+const chapters = [
+  ["start", "Start"],
+  ["kickoff", "Kickoff Build"],
+  ["build-day", "Build Day"],
+  ["animation", "Animation and VFX"],
+  ["agents", "Agent workshop"],
+  ["coffee", "Claude and Coffee"],
+  ["tables", "The coffee tables"],
+  ["numbers", "The numbers"],
+  ["card", "Your card"],
+  ["next-year", "See you in 2027"],
+];
+
+// Three photos from an event's gallery, small for the page and large for a closer look.
+const prints = (folder: string, chosen: [string, string][]) =>
+  Promise.all(
+    chosen.map(async ([name, alt]) => {
+      const photo = photosIn(folder).find((p) => p.name === name);
+      if (!photo) throw new Error(`2026.astro: there is no ${name} in src/assets/gallery/${folder}/`);
+      const small = await getImage({ src: photo.image, width: 400, height: 500, fit: "cover", format: "webp", quality: 72 });
+      const large = await getImage({ src: photo.image, width: 1200, format: "webp", quality: 75 });
+      return { alt, small: small.src, large: large.src };
+    }),
+  );
+const photos = {
+  kickoff: await prints("2026-08-27-claude-kickoff-build", [
+    ["kickoff-07.jpg", "A speaker beside the Claude Community globe, in front of a full room"],
+    ["kickoff-09.jpg", "Claude Butter cookie bags on a tray, with a cookie in front"],
+    ["kickoff-08.jpg", "The Cape Town opening slide, seen over the audience"],
+  ]),
+  build: await prints("2026-09-12-claude-fable-build-day", [
+    ["build-day-02.jpg", "Builders at café tables by the window"],
+    ["build-day-01.jpg", "A full room of builders at their laptops"],
+    ["build-day-05.jpg", "The Claude Community welcome sign on an easel"],
+  ]),
+  vfx: await prints("2026-10-22-claude-in-animation-and-vfx", [
+    ["vfx-02.jpg", "The audience watching a talk"],
+    ["vfx-06.jpg", "The Claude Community globe on the big screen"],
+    ["vfx-09.jpg", "The audience at the school's workstations"],
+  ]),
+  coffee: await prints("2026-12-05-claude-and-coffee", [
+    ["coffee-03.jpg", "Stirring a coffee at the bar"],
+    ["coffee-01.jpg", "Everyone together around the Claude Community Cape Town banner"],
+    ["coffee-02.jpg", "A table deep in conversation"],
+  ]),
+};
+const coffeePhotographer = (await getEntry("events", "2026-12-05-claude-and-coffee"))?.data.photographer;
+
+// Counted on 25 December 2026. Hours are the start and end times in the event
+// files, pull requests are those merged across our repositories on GitHub, and
+// wallpapers are the files in public/downloads/wallpapers/.
+const figures = [
+  [5, "events, all free"],
+  [16, "hours of programme"],
+  [55, "pull requests merged"],
+  [77, "wallpapers made"],
+] as const;
+
+// `prop` is what Clawd carries at that event (src/scripts/story/models.ts).
+const events = [
+  { id: "kickoff", name: "Kickoff Build", short: "Kickoff", prop: "cookie" },
+  { id: "build", name: "Build Day", short: "Build Day", prop: "laptop" },
+  { id: "vfx", name: "Animation & VFX", short: "VFX night", prop: "board" },
+  { id: "agents", name: "Agent workshop", short: "Agents", prop: "wand" },
+  { id: "coffee", name: "Claude & Coffee", short: "Coffee", prop: "mug" },
+];
+
+const tables = [
+  [78, 62],
+  [262, 62],
+  [78, 188],
+  [262, 188],
+];
+const guests = Array.from({ length: 33 }, (_, i) => i).reverse(); // you are guest 0, drawn last so you are on top
+---
+
+<Base
+  story
+  title="Cape Town 2026, wrapped"
+  description="Five events in 100 days: the first year of Claude Community Cape Town, told on a 3D Table Mountain. Make your own card at the end."
+  image="/og/2026.png"
+>
+  <header class="story-bar" slot="header">
+    <nav class="steps" aria-label="Chapters">
+      {chapters.map(([id, name]) => <a href={`#${id}`} aria-label={name} />)}
+    </nav>
+    <div class="tools">
+      <a class="wordmark" href="/" aria-label="Claude Community Cape Town, home">Claude Community <b>Cape Town</b></a>
+      <button class="sound" id="sound" type="button" aria-pressed="false">Sound: off</button>
+    </div>
+  </header>
+
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <section class="chapter cover" id="start" data-sky="coral">
+    <div class="words">
+      <h1>Cape Town <span class="year">2026,</span> <span class="end">wrapped</span></h1>
+      <p class="lede">Five events in 100 days. Clawd walked to all of them. Come along.</p>
+      <p class="row">
+        <button class="btn btn-solid btn-lg" id="begin" type="button">Start with sound</button>
+        <span class="hint">or just scroll</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="chapter" id="kickoff" data-sky="night">
+    <div class="words">
+      <p class="date"><b>27</b> August</p>
+      <h2>It started with cookies</h2>
+      <p class="lede">
+        The Claude Kickoff Build, our first meetup. Talks, demos and trays of Claude Butter cookies at Roamwork in District Six.
+      </p>
+    </div>
+    <div class="low prints">
+      {photos.kickoff.map((p) => <a href={p.large}><img src={p.small} alt={p.alt} width="400" height="500" loading="lazy" draggable="false" /></a>)}
+    </div>
+  </section>
+
+  <section class="chapter" id="build-day" data-sky="day">
+    <div class="words">
+      <p class="date"><b>12</b> September</p>
+      <h2>Then we opened our laptops</h2>
+      <p class="lede">Claude Fable 5.1 Build Day. A Saturday morning of making things, with demos on the big screen.</p>
+    </div>
+    <div class="low prints">
+      {photos.build.map((p) => <a href={p.large}><img src={p.small} alt={p.alt} width="400" height="500" loading="lazy" draggable="false" /></a>)}
+    </div>
+  </section>
+
+  <section class="chapter" id="animation" data-sky="coral">
+    <div class="words">
+      <p class="date"><b>22</b> October</p>
+      <h2>We went to film school</h2>
+      <p class="lede">
+        Claude in Animation &amp; VFX, at The Animation School in Woodstock. Rigs, renders and the hundred small scripts that keep a show moving.
+      </p>
+    </div>
+    <div class="low prints">
+      {photos.vfx.map((p) => <a href={p.large}><img src={p.small} alt={p.alt} width="400" height="500" loading="lazy" draggable="false" /></a>)}
+    </div>
+  </section>
+
+  <section class="chapter" id="agents" data-sky="night">
+    <div class="words">
+      <p class="date"><b>17</b> November</p>
+      <h2>We learnt to build agents</h2>
+      <p class="lede">
+        An evening workshop with stub on what an agent is: a model that works in a loop until the job is done. <span class="needs-js">Give Clawd a job and watch the loop.</span>
+      </p>
+    </div>
+    <div class="low loop">
+      <ol id="loop">
+        <li>Look</li>
+        <li>Decide</li>
+        <li>Act</li>
+        <li>Check</li>
+      </ol>
+      <p class="log" id="log" aria-live="polite">Job: fetch three strawberries.</p>
+      <button class="btn btn-primary btn-lg" id="run" type="button">Run the agent</button>
+    </div>
+  </section>
+
+  <section class="chapter" id="coffee" data-sky="day">
+    <div class="words">
+      <p class="date"><b>5</b> December</p>
+      <h2>And ended with coffee</h2>
+      <p class="lede">Claude &amp; Coffee. A Saturday morning of table conversations, with no laptops and no talks.</p>
+      {
+        coffeePhotographer && (
+          <p class="note">
+            Photos by {coffeePhotographer.name}, <a href={coffeePhotographer.url} target="_blank" rel="noopener">{coffeePhotographer.handle}</a>
+          </p>
+        )
+      }
+    </div>
+    <div class="low prints">
+      {photos.coffee.map((p) => <a href={p.large}><img src={p.small} alt={p.alt} width="400" height="500" loading="lazy" draggable="false" /></a>)}
+    </div>
+  </section>
+
+  <section class="chapter coffee" id="tables" data-sky="day">
+    <div class="words">
+      <h2>Every round, a new table</h2>
+      <p class="lede">33 guests, four tables, three rounds. <span class="needs-js">You are the coral dot.</span></p>
+    </div>
+    <div class="low tables">
+      <svg viewBox="0 0 340 250" role="img" aria-label="Four tables seen from above, with 33 guests around them">
+        {
+          tables.map(([x, y], i) => (
+            <g data-table data-x={x} data-y={y}>
+              <circle class="top" cx={x} cy={y} r="29" />
+              <text x={x} y={y + 1}>{i + 1}</text>
+            </g>
+          ))
+        }
+        {guests.map((i) => <g class:list={["guest", { you: i === 0 }]} data-guest={i}><circle r={i ? 7.5 : 10} /></g>)}
+      </svg>
+      <div class="row">
+        <button class="btn btn-solid btn-lg" id="shuffle" type="button">Next round</button>
+        <p class="log" id="met" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="numbers" data-sky="coral">
+    <div class="words">
+      <h2>100 days, first meetup to last</h2>
+      <dl class="figures">
+        {
+          figures.map(([count, what]) => (
+            <div>
+              <dt>{what}</dt>
+              <dd data-count={count}>{count}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="lede">
+        Between events we built in the open: <a href="/">this website</a>,{" "}
+        <a href="https://github.com/claude-community-cpt/mixer" target="_blank" rel="noopener">an app that seats a room</a> and{" "}
+        <a href="/downloads/">wallpapers and Zoom backgrounds</a>. The code is{" "}
+        <a href="https://github.com/claude-community-cpt" target="_blank" rel="noopener">on GitHub</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="chapter maker" id="card" data-sky="day">
+    <div class="words">
+      <h2>Now, your 2026</h2>
+      <fieldset class="picks" id="picks">
+        <legend class="lede">Which ones did you come to?</legend>
+        {
+          events.map((e) => (
+            <label>
+              <input type="checkbox" value={e.id} data-short={e.short} data-prop={e.prop} />
+              <span><canvas width="56" height="56" aria-hidden="true"></canvas>{e.name}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <div class="fields">
+        <label class="who">
+          Your name, if you like
+          <input id="name" type="text" maxlength="22" autocomplete="off" placeholder="First name" />
+        </label>
+        <fieldset class="skies">
+          <legend>Sky</legend>
+          <label><input type="radio" name="sky" value="coral" checked /><span data-sky="coral">Dusk</span></label>
+          <label><input type="radio" name="sky" value="day" /><span data-sky="day">Day</span></label>
+          <label><input type="radio" name="sky" value="night" /><span data-sky="night">Night</span></label>
+        </fieldset>
+      </div>
+    </div>
+    <div class="low result">
+      <div class="picture" id="picture"></div>
+      <div class="keep">
+        <button class="btn btn-solid btn-lg" id="save" type="button">Save the card</button>
+        <p class="note" id="save-note" aria-live="polite">The card is drawn on your device. Your name is never sent anywhere.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter finale" id="next-year" data-sky="night">
+    <div class="words">
+      <h2>See you in 2027</h2>
+      <p class="lede">Thank you to everyone who came, spoke and hosted. <span class="moving">Tap the sky.</span></p>
+    </div>
+    <div class="low">
+      <p class="row">
+        <a class="btn btn-primary btn-lg" href="/join/">Join us</a>
+        {SITE.discord && <a class="link" href={SITE.discord} target="_blank" rel="noopener">Chat on Discord</a>}
+      </p>
+      <p class="note">
+        Claude Community Cape Town is run by volunteers and does not speak for Anthropic. Every event is free and open to
+        everyone. Mountain heights: NASA SRTM, courtesy of the U.S. Geological Survey.
+      </p>
+    </div>
+  </section>
+
+  <button class="next" id="next" type="button" aria-label="Next chapter">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg>
+  </button>
+
+  <dialog id="viewer" aria-label="Photo">
+    <button class="btn btn-primary btn-lg" type="button">Close</button>
+  </dialog>
+</Base>
+
+<script>
+  import "../scripts/story/play";
+</script>

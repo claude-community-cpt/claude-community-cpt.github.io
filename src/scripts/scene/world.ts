@@ -9,7 +9,7 @@ import { Program, clamp, ease, layout, mix, turn, type Rgba } from "./gl";
 import * as shaders from "./shaders";
 import { berryCubes, clawdCubes } from "./cubes";
 import type { PixelArt } from "../../voxels";
-import mapUrl from "../../assets/terrain/cape-town.png?url";
+import { loadMap } from "./map";
 
 /** Heights are drawn taller than life, as every postcard does. */
 const TALLER = 1.5;
@@ -123,13 +123,6 @@ export interface WorldOptions {
   still: boolean;
   /** Draw even on a computer without a graphics chip. Used by the tests. */
   force?: boolean;
-}
-
-async function loadMap(): Promise<ImageBitmap> {
-  const response = await fetch(mapUrl);
-  if (!response.ok) throw new Error(`the height map answered ${response.status}`);
-  // The numbers in the picture are heights, so the browser must not adjust its colours.
-  return createImageBitmap(await response.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
 }
 
 export async function createWorld(options: WorldOptions) {

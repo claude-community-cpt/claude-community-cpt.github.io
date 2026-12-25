@@ -137,7 +137,7 @@ characters (`max-width: var(--measure)`).
 | Luma embed | `<LumaEmbed embedId="evt-…" title="…" />`. Rendered for upcoming events automatically. A past event shows a "View on Luma" link instead. |
 | Gallery | `<Gallery folder="2026-08-27-claude-kickoff-build" />`. The photos of one event, shown on its page. A photo opens a full-screen view with previous and next arrows, arrow keys, swipe and a counter. |
 | Photo strip | `<PhotoStrip folder="…" href="…" label="…" />`. The first few photos as one link. Past event rows add it automatically. |
-| Year round-up | `<YearRoundup events={events} />`. One year of past events as picture cards on the home page, each a link to its event page. The first photo in the event's gallery is the picture; without photos the card shows the date. The year and the words are `SITE.roundup` in `src/lib.ts`. |
+| Year round-up | `<YearRoundup events={events} />`. One year of past events as picture cards on the home page, each a link to its event page. The first photo in the event's gallery is the picture; without photos the card shows the date. The year, the words and the button to the year's story are `SITE.roundup` in `src/lib.ts`. |
 | Year calendar | `<YearCalendar from="2026" to="2027" />`. A tear-off calendar beside the "Next up" words while nothing is on. The old year tears off as the visitor scrolls past. The years are `SITE.betweenEvents.years` in `src/lib.ts`. For coral sections. |
 | Lean | Add `class="leans"` and `data-tilt="6"` to a card that is a link, and it leans up to that many degrees towards a mouse. Import `src/scripts/tilt.ts` in the component. For picture cards and tickets, not for text or forms. |
 | Page head | `<PageHead title="…" lede="…" />` at the top of every page except home. |
@@ -162,8 +162,9 @@ different on every device.
 Motion is for delight in one place and feedback everywhere else.
 
 - **The one big moment** is the home page hero: the greeting rises, and Table
-  Mountain grows out of the bay in 3D. Do not add a second showpiece. See
-  "The mountain" below.
+  Mountain grows out of the bay in 3D. Do not add a second showpiece to an
+  ordinary page. See "The mountain" below. The year's story has a page to
+  itself; see "The story page".
 - **Feedback**: buttons press down 1px, underlines draw in, chips and tiles
   straighten on hover. Use `--speed-quick` (140ms) or `--speed-move` (420ms)
   with `--ease-out`. No bounces.
@@ -202,6 +203,37 @@ from across Table Bay and drawn in the site's dots.
 - The 3D wallpapers and Zoom backgrounds are the same mountain, drawn by
   `scripts/studio/`. All its movement repeats after `LOOP` in `world.ts`, so a
   video can end where it starts; keep any new movement in step with that.
+
+### The story page
+
+`/2026/` tells the community's first year in ten full-screen chapters, over a
+3D Table Mountain with Clawd as the guide. It is the one page that sets the
+usual layout aside:
+
+- `<Base story>` sets the story's look. What the page puts in the `header` slot
+  replaces the site header: here a bar with a step for each chapter and the
+  wordmark as the way home. The site footer follows the last chapter.
+- It has three skies, dusk (coral), day (ivory) and night, set by `data-sky` on
+  a chapter. They are part of the story, so it looks the same in the light and
+  the dark theme. Text on coral and ivory is ink; text on night is ivory.
+- Its styles are in `src/styles/story.css` and load on that page only. Colours,
+  fonts and spacing come from the tokens. The few sizes of its own are named at
+  the top of that file.
+- Like the mountain, the 3D is an extra. Without it, each chapter is a flat
+  colour and the photos, buttons and card all still work. A phone that loses
+  its graphics falls back to that and recovers by itself. A device that is too
+  slow for the 3D falls back to it for good, and its card has no mountain.
+- With reduced motion the scene holds still, and there are no fireworks.
+- Sound is off until the visitor asks for it, and stops when they leave the tab.
+- The code is in `src/scripts/story/`: `play.ts` is what happens, `scene.ts` is
+  what is drawn, `card.ts` is the card. The camera stops in `scene.ts` are in
+  the same order as the chapters, with the same skies, so change them together.
+- A phone's address bar comes and goes. The picture is as tall as the screen
+  without the bar, and a chapter as tall as the screen with it, so `measure()`
+  in `play.ts` tells the scene what is in view. A test plays both.
+- Check a change at 390 by 760, at 360 by 640, on a phone on its side, and in a
+  laptop window about 700px tall. Each chapter except the card should fit. On a
+  phone on its side a chapter may run a little past the screen and scroll.
 
 ## Accessibility checklist for a new page
 

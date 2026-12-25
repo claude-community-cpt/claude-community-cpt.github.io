@@ -137,6 +137,12 @@ const around = [
             <h2 class="heading" id="photos-title">Photos</h2>
             <Gallery folder={data.gallery} alt={data.galleryAlt} />
             <p class="small muted removal">
+              {data.photographer && (
+                <>
+                  Photos by {data.photographer.name}, <a href={data.photographer.url} target="_blank" rel="noopener">{data.photographer.handle}</a> on Instagram.
+                  <br />
+                </>
+              )}
               In a photo and want it taken down? <a href="/privacy/#photos">Message one of the ambassadors</a> and we will remove it.
             </p>
           </div>

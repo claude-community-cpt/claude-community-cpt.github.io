@@ -32,6 +32,7 @@
   --coral-deep: #c5633f;
   --ivory: #faf9f5;
   --ink: #141413;
+  --night: #1a1917; /* the dark theme's page colour, for places that are night in both themes */
 
   /* ── Semantic colours (use these in components) ── */
   --bg: light-dark(#faf9f5, #1a1917);

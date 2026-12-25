@@ -18,6 +18,10 @@ const photos = await Promise.all(
     return { name, thumb, full, alt: alt[name] ?? "", wide: image.width > image.height * 1.3 };
   }),
 );
+// A wide tile takes two columns of three, so each needs a narrow one beside it to
+// leave no gap. At most half are wide: the first ones that suit it.
+let wideLeft = Math.floor(photos.length / 2);
+for (const p of photos) p.wide &&= wideLeft-- > 0;
 ---
 
 <ul class="gallery" data-gallery>
