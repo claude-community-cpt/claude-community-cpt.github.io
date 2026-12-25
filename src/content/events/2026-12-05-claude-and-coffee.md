@@ -24,6 +24,24 @@ galleryAlt:
   coffee-06.jpg: Two guests in silhouette at the window, with the mountain behind the blinds
   coffee-07.jpg: A platter of vegan burgers in black buns
   coffee-08.jpg: Hands around a coffee cup
+  coffee-09.jpg: Clawd in dark glasses, drawn in text characters on the big screen
+  coffee-10.jpg: Three Claude stickers on a wooden table
+  coffee-11.jpg: Laughing together while the coffee is made, with black cups lined up in front
+  coffee-12.jpg: A guest smiling, coffee in hand, in front of bright portraits on the wall
+  coffee-13.jpg: A handshake across the table as people sit down
+  coffee-14.jpg: Two guests laughing at something on a phone
+  coffee-15.jpg: Three people leaning in to talk, with Clawd out fishing on the screen behind
+  coffee-16.jpg: A smile across the table under the first question of the morning
+  coffee-17.jpg: The whole room listening during the open discussion
+  coffee-18.jpg: Smiles around the room as the host talks
+  coffee-19.jpg: Three guests chatting during the short break
+  coffee-20.jpg: A laugh at the table while one guest checks a phone
+  coffee-21.jpg: A guest looking over a shoulder to listen
+  coffee-22.jpg: Two guests listening to the discussion
+  coffee-23.jpg: "The host in front of the second question: Which repeat task has Claude taken off your plate?"
+  coffee-24.jpg: A guest listening across the table
+  coffee-25.jpg: Two guests side by side, enjoying the discussion
+  coffee-26.jpg: The host with a microphone beside a slide that says thank you
 ---
 
 A Saturday morning of table conversations. No laptops, no talks. The room picked the topics and the tables reshuffled every round, so everyone met new people each time.
