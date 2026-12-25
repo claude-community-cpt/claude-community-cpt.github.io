@@ -1,0 +1,187 @@
+---
+// The build day climb: Table Mountain with a trail up it, and Clawd at the
+// last stop you finished. The picture is decorative; the words under it say
+// the same thing. src/scripts/build-day.ts moves him.
+import { getImage } from "astro:assets";
+import { stops, legs, points } from "../climb";
+import creature from "../assets/brand/creature.png";
+
+const clawd = await getImage({ src: creature, width: 240, format: "webp", quality: 90 });
+const trail = legs.join(" ");
+
+// The same mountain as the home page scene (Scene.astro).
+const skyline =
+  "M-60,320 L-60,262 L90,246 L170,222 L232,168 L268,124 L292,104 L318,128 L352,160 L392,172 L424,122 L452,86 L486,76 L560,79 L640,74 L730,78 L812,75 L838,92 L872,150 L912,196 L962,220 L1004,200 L1040,150 L1066,112 L1086,96 L1108,116 L1136,168 L1178,204 L1240,208 L1310,196 L1380,214 L1500,240 L1500,320 Z";
+const shore = "M-600,340 L-600,290 C200,274 420,292 720,286 C1010,280 1240,292 2040,284 L2040,340 Z";
+---
+
+<div class="climb" data-climb data-done="0">
+  <svg class="picture" viewBox="410 -50 740 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="climb-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+        <circle class="dot" cx="2" cy="2" r="1.2"></circle>
+      </pattern>
+      <pattern id="climb-shore" width="5" height="5" patternUnits="userSpaceOnUse">
+        <circle class="dot" cx="2" cy="2" r="1.5"></circle>
+      </pattern>
+    </defs>
+    <circle class="sun" cx="1004" cy="0" r="34" data-sun></circle>
+    <path class="land" d={skyline}></path>
+    <path d={skyline} fill="url(#climb-dots)"></path>
+    <path class="ridge" d={skyline}></path>
+    <path class="land" d={shore}></path>
+    <path d={shore} fill="url(#climb-shore)"></path>
+    <path class="trail" d={trail}></path>
+    <path class="walked" d={trail} stroke-dasharray="0 9999" data-walked></path>
+    {
+      points.slice(1).map(([x, y], i) => (
+        <circle class="stop" cx={x} cy={y} r="8" data-stop={i + 1} />
+      ))
+    }
+    <g class="flag" data-flag>
+      <path class="pole" d="M548,79 V8"></path>
+      <path class="cloth" d="M548,8 H594 L582,21 L594,34 H548 Z"></path>
+    </g>
+    {/* Moved by the script. The picture is drawn round his feet, facing left. */}
+    <g data-clawd transform={`translate(${points[0].join(" ")})`}>
+      <g class="hop">
+        <image class="clawd" href={clawd.src} x="-46" y="-58" width="92" height="60" data-face></image>
+      </g>
+    </g>
+  </svg>
+
+  <div class="words">
+    <p class="where">
+      <span class="title" data-place>Sea level</span>
+      <span class="small muted" data-height>0 m</span>
+    </p>
+    <p class="small muted" data-count>{stops.length} stops to the top</p>
+  </div>
+  <p class="visually-hidden" role="status" data-status></p>
+</div>
+
+<style>
+  .climb {
+    overflow: hidden;
+    background: var(--bg-alt);
+  }
+  .picture {
+    display: block;
+    width: 100%;
+    height: var(--climb-height, 20rem);
+    /* The mountain carries on past the edges on a wide screen. */
+    overflow: visible;
+  }
+  .dot {
+    fill: var(--dither);
+  }
+  .land {
+    fill: var(--bg);
+  }
+  .ridge {
+    fill: none;
+    stroke: var(--dither);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .sun {
+    fill: light-dark(var(--coral), var(--ivory));
+    transition: translate var(--speed-scene) var(--ease-out);
+    translate: 0 260px;
+  }
+  .trail,
+  .walked {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .trail {
+    stroke: var(--text);
+    stroke-width: 3;
+    stroke-dasharray: 0.1 9;
+  }
+  .walked {
+    stroke: var(--accent-text);
+    stroke-width: 6;
+  }
+  .stop {
+    fill: var(--bg);
+    stroke: var(--text);
+    stroke-width: 3;
+    transition: fill var(--speed-move);
+  }
+  .stop:global(.is-done) {
+    fill: var(--coral);
+  }
+  .clawd {
+    image-rendering: pixelated;
+    transform-origin: 0 0;
+  }
+  .clawd:global(.faces-right) {
+    scale: -1 1;
+  }
+  .flag {
+    scale: 1 0;
+    transform-origin: 548px 79px;
+    transition: scale var(--speed-scene) var(--ease-out);
+  }
+  .pole {
+    stroke: var(--text);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .cloth {
+    fill: var(--coral);
+    stroke: var(--text);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  /* It stays behind the mountain at the first stop, or it would sit on Clawd's head. */
+  .climb[data-done="2"] .sun {
+    translate: 0 140px;
+  }
+  .climb[data-done="3"] .sun {
+    translate: 0 95px;
+  }
+  .climb[data-done="4"] .sun {
+    translate: 0 45px;
+  }
+  .climb[data-done="5"] .sun {
+    translate: 0 0;
+  }
+  .climb[data-done="5"] .flag {
+    scale: 1 1;
+  }
+  .climb[data-done="5"] .hop {
+    animation: hop 0.7s var(--ease-out) 3;
+  }
+  @keyframes hop {
+    40% {
+      translate: 0 -26px;
+    }
+    80% {
+      translate: 0 0;
+    }
+  }
+  .words {
+    /* Above the picture, which runs past its own edges. */
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+  }
+  .words > :last-child {
+    flex: none;
+  }
+</style>

@@ -33,7 +33,7 @@ for (const page of pages) {
   const refs = [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
   const srcsets = [...html.matchAll(/\ssrcset="([^"]+)"/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().split(" ")[0]));
   for (const ref of [...refs, ...srcsets]) {
-    if (/^(https?:|mailto:|tel:|data:)/.test(ref)) continue;
+    if (/^(https?:|mailto:|tel:|data:|claude-cli:)/.test(ref)) continue;
     checked++;
     const [path, hash] = ref.split("#");
     const here = page.slice(dist.length);

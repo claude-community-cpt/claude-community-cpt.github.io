@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { isLive } from "../src/scripts/form-ids";
 
 // Every page of the site. Add new pages here.
-const pages = ["/", "/events/", "/speak/", "/partner/", "/join/", "/downloads/", "/privacy/", "/2026/", "/404.html"];
+const pages = ["/", "/events/", "/speak/", "/partner/", "/join/", "/build/", "/downloads/", "/privacy/", "/2026/", "/404.html"];
 
 function isLuma(url: string) {
   try {
@@ -118,7 +118,7 @@ test("robots.txt lets every crawler in and points to the sitemap", async ({ requ
 
 test("the sitemap lists every real page and no short links", async ({ request }) => {
   const sitemap = await (await request.get("/sitemap-0.xml")).text();
-  for (const path of ["/", "/events/", "/events/2026-12-05-claude-and-coffee/", "/join/", "/speak/", "/partner/", "/privacy/", "/2026/"]) {
+  for (const path of ["/", "/events/", "/events/2026-12-05-claude-and-coffee/", "/join/", "/speak/", "/partner/", "/build/", "/privacy/", "/2026/"]) {
     expect(sitemap, path).toContain(`<loc>https://claudecapetown.com${path}</loc>`);
   }
   for (const path of ["/gallery/", "/demos/", "/404/"]) {
@@ -766,4 +766,113 @@ test("without JavaScript the story is still a page to read", async ({ browser })
   await expect(page.locator("#begin, #run, #card")).toHaveCount(3);
   for (const id of ["#begin", "#run", "#card", "#sound", "#next"]) await expect(page.locator(id)).toBeHidden();
   await page.close();
+});
+
+test("the build day climb: finishing a stop moves Clawd, opens the next one and is remembered", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/build/");
+  const climb = page.locator("[data-climb]");
+  const step = (n: number) => page.locator(`[data-step="${n}"]`);
+  await expect(step(1)).toHaveAttribute("open", "");
+  await expect(step(2)).not.toHaveAttribute("open", "");
+  const start = await climb.locator("[data-clawd]").getAttribute("transform");
+
+  await step(1).getByRole("button", { name: "Done, climb on" }).click();
+  await expect(climb).toContainText("Kloof Nek");
+  await expect(climb.locator("[data-clawd]")).not.toHaveAttribute("transform", start!);
+  await expect(step(1)).not.toHaveAttribute("open", "");
+  await expect(step(2)).toHaveAttribute("open", "");
+  // The stop that opened is in view, clear of the bar or the mountain above it.
+  await expect(step(2).locator("summary")).toBeFocused();
+  const top = (await step(2).locator("summary").boundingBox())!.y;
+  const above = await page.evaluate(() => {
+    const strip = document.querySelector("aside.view")!.getBoundingClientRect();
+    const header = document.querySelector(".site-header")!.getBoundingClientRect();
+    return Math.max(header.bottom, strip.width >= innerWidth ? strip.bottom : 0);
+  });
+  expect(top).toBeGreaterThanOrEqual(above);
+
+  await page.reload();
+  await expect(climb).toContainText("Kloof Nek");
+  await expect(step(2)).toHaveAttribute("open", "");
+  for (const n of [2, 3, 4]) await step(n).getByRole("button", { name: "Done, climb on" }).click();
+  await step(5).getByRole("button", { name: "I showed it" }).click();
+  await expect(climb).toContainText("Maclear's Beacon");
+  await expect(page.getByRole("heading", { name: "You made it to the top" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Clear my progress" }).click();
+  await expect(climb).toContainText("Sea level");
+  await expect(step(1)).toHaveAttribute("open", "");
+});
+
+test("the build day page shows the commands for the chosen computer, and copies them", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/build/");
+  await page.getByRole("radio", { name: "Windows" }).check();
+  await expect(page.locator(".system:visible")).toHaveCount(1);
+  await page.getByRole("button", { name: "Copy the install command for Windows" }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("irm https://claude.ai/install.ps1 | iex");
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Windows" })).toBeChecked();
+});
+
+test("a pasted error finds its fix, and an unknown one becomes a question", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/build/");
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  const box = page.getByLabel("What does the screen say?");
+  const open = page.locator("[data-fix]:visible");
+  for (const [error, id] of [
+    ["zsh: command not found: claude", "not-found"],
+    ["bash: claude: command not found", "not-found"],
+    ["'claude' is not recognized as an internal or external command", "not-found"],
+    ["'irm' is not recognized as an internal or external command", "wrong-window"],
+    ["The token '&&' is not a valid statement separator in this version.", "mac-command-on-windows"],
+    ["A parameter cannot be found that matches parameter name 'fsSL'.", "mac-command-on-windows"],
+    ["bash: line 1: syntax error near unexpected token `<'", "web-page"],
+    ["OAuth error: Invalid code. Please make sure the full code was copied", "login-code"],
+    ['API Error: 403 {"error":{"type":"forbidden","message":"Request not allowed"}}', "forbidden-login"],
+    ["Credit balance is too low", "no-credit"],
+    ["Not logged in · Please run /login", "not-logged-in"],
+    ["curl: (6) Could not resolve host: claude.ai", "network"],
+    ["dyld: cannot load 'claude' (load command 0x80000034 is unknown)", "old-computer"],
+    ["API Error: Repeated 529 Overloaded errors", "busy"],
+  ]) {
+    await box.fill(error);
+    await expect(open, error).toHaveCount(1);
+    await expect(open, error).toHaveAttribute("data-fix", id);
+  }
+
+  await box.fill("the kettle fell over, key sk-ant-api03-not_a_real-key");
+  await expect(open).toHaveCount(0);
+  await page.getByRole("button", { name: "Copy the question" }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("the kettle fell over, key [key removed]");
+  // What someone pastes never leaves the page. (The browser may fetch the icon late.)
+  expect(requests.filter((url) => !url.endsWith("/favicon.svg"))).toEqual([]);
+
+  await box.fill("");
+  expect(await open.count()).toBeGreaterThan(10);
+});
+
+test("the starter prompts open in Claude Code and are short enough to", async ({ page }) => {
+  await page.goto("/build/");
+  const links = await page.locator('a[href^="claude-cli:"]').evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).getAttribute("href")!));
+  expect(links).toHaveLength(4);
+  for (const link of links) {
+    const url = new URL(link);
+    expect(url.host).toBe("open");
+    const prompt = url.searchParams.get("q")!;
+    expect(prompt.length).toBeGreaterThan(100);
+    expect(prompt.length).toBeLessThan(5000);
+  }
+});
+
+test("without JavaScript every build day step is open to read", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/build/");
+  for (const n of [1, 2, 3, 4, 5]) await expect(page.locator(`[data-step="${n}"] .body`)).toBeVisible();
+  await expect(page.locator("[data-finish]").first()).toBeHidden();
+  await context.close();
 });

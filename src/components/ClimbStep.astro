@@ -1,0 +1,109 @@
+---
+// One stop of the build day climb: a heading that folds and unfolds, the
+// instructions, and a button that says it is done. Open without JavaScript.
+import { stops } from "../climb";
+
+interface Props {
+  id: (typeof stops)[number]["id"];
+}
+const { id } = Astro.props;
+const index = stops.findIndex((s) => s.id === id);
+const stop = stops[index];
+const last = index === stops.length - 1;
+---
+
+<details class="step" id={id} data-step={index + 1} open>
+  <summary>
+    <span class="number" aria-hidden="true">{index + 1}</span>
+    <h2 class="title">{stop.title}</h2>
+    <span class="when small muted">{stop.when}<span class="visually-hidden" data-done-word></span></span>
+    <span class="chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="body">
+    <slot />
+    <p class="done">
+      <button class="btn btn-primary" type="button" data-finish>{last ? "I showed it" : "Done, climb on"}</button>
+    </p>
+  </div>
+</details>
+
+<style>
+  .step {
+    border-top: 1px solid var(--line);
+    scroll-margin-top: var(--climb-clear, 6rem);
+  }
+  summary {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-5);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .number {
+    position: relative;
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+    font: 600 var(--text-body) var(--font-label);
+  }
+  .is-done .number {
+    border-color: var(--coral);
+    background: var(--coral);
+    color: var(--on-accent);
+    font-size: 0;
+  }
+  /* A tick drawn from two sides of a box. */
+  .is-done .number::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0.5rem;
+    height: 1rem;
+    border: solid var(--on-accent);
+    border-width: 0 3px 3px 0;
+    rotate: 45deg;
+    translate: 0 -2px;
+  }
+  .when {
+    grid-column: 2;
+  }
+  .chevron {
+    grid-area: 1 / 3 / span 2;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    transition: rotate var(--speed-quick);
+  }
+  [open] > summary .chevron {
+    rotate: 225deg;
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-bottom: var(--space-7);
+  }
+  .done {
+    padding-top: var(--space-2);
+  }
+  :global(html:not(.js)) .done {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .body {
+      padding-left: calc(2.75rem + var(--space-4));
+    }
+  }
+</style>

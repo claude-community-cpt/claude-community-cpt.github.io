@@ -137,6 +137,7 @@ characters (`max-width: var(--measure)`).
 | Luma embed | `<LumaEmbed embedId="evt-…" title="…" />`. Rendered for upcoming events automatically. A past event shows a "View on Luma" link instead. |
 | Gallery | `<Gallery folder="2026-08-27-claude-kickoff-build" />`. The photos of one event, shown on its page. A photo opens a full-screen view with previous and next arrows, arrow keys, swipe and a counter. |
 | Photo strip | `<PhotoStrip folder="…" href="…" label="…" />`. The first few photos as one link. Past event rows add it automatically. |
+| Command | `<Command code="claude --version" what="the check command" />`. Something to paste, with a Copy button. `what` is read out by screen readers. Add `words` for a sentence instead of a command. The page needs `src/scripts/build-day.ts` for the button to work. |
 | Year round-up | `<YearRoundup events={events} />`. One year of past events as picture cards on the home page, each a link to its event page. The first photo in the event's gallery is the picture; without photos the card shows the date. The year, the words and the button to the year's story are `SITE.roundup` in `src/lib.ts`. |
 | Year calendar | `<YearCalendar from="2026" to="2027" />`. A tear-off calendar beside the "Next up" words while nothing is on. The old year tears off as the visitor scrolls past. The years are `SITE.betweenEvents.years` in `src/lib.ts`. For coral sections. |
 | Lean | Add `class="leans"` and `data-tilt="6"` to a card that is a link, and it leans up to that many degrees towards a mouse. Import `src/scripts/tilt.ts` in the component. For picture cards and tickets, not for text or forms. |
@@ -234,6 +235,27 @@ usual layout aside:
 - Check a change at 390 by 760, at 360 by 640, on a phone on its side, and in a
   laptop window about 700px tall. Each chapter except the card should fit. On a
   phone on its side a chapter may run a little past the screen and scroll.
+
+## The build day page
+
+`/build/` takes someone from an empty laptop to a demo in five stops up Table
+Mountain. Clawd stands at the last stop they finished, and the sun rises as he
+climbs. It is the only page with a second mountain, because there it shows
+progress.
+
+- The stops, their places and heights, and the trail are in `src/climb.ts`. The
+  words of each stop are in `src/pages/build.astro`.
+- The starter prompts are in `src/prompts.ts`. "Open in Claude Code" links only
+  work on a computer where Claude Code has been used once, so "Copy" is always
+  beside them.
+- Common errors and their fixes are in `src/fixes.ts`. When someone gets stuck
+  on something new at an event, add it there.
+- Progress and pasted errors stay in the visitor's browser. If that ever
+  changes, change the privacy notice too.
+- On a phone the mountain stays at the top as a strip and the site header
+  scrolls away, so only one thing sticks.
+- Commands change. Before each build day, check them against
+  https://code.claude.com/docs/en/setup.
 
 ## Accessibility checklist for a new page
 

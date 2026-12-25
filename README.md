@@ -44,6 +44,7 @@ src/
   styles/           tokens.css (design tokens) and global.css (shared styles)
   scripts/forms.ts  sends the four forms
   scripts/scene/    the 3D Table Mountain on the home page (see DESIGN.md)
+  climb.ts, fixes.ts, prompts.ts  the build day page at /build/: its stops, error fixes and starter prompts (see DESIGN.md)
   scripts/story/    the 2026 story at /2026/: its 3D scene, card and music (see DESIGN.md)
   assets/           images that the build resizes
 public/             files copied as they are: CNAME, robots.txt, fonts, favicon
