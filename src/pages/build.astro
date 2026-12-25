@@ -165,15 +165,23 @@ const firstWords = "Hello Claude. I am at a build day in Cape Town and I am new 
 
       <ClimbStep id="show">
         <p>You get two minutes at the big screen. Say what it is, show it working, and tell us what surprised you.</p>
-        <p><strong>Then add it to the community's collection.</strong> In Claude Code, in your project's folder, paste these one at a time.</p>
-        <Command code="/plugin install build-day --marketplace claude-community-cpt/build-days" what="the line that adds the build day skill" />
-        <Command code="/build-day:add-demo" what="the line that adds your demo" />
         <p>
-          Claude asks you a few questions, writes your demo's page, looks for passwords and keys, and opens a pull request on GitHub once
-          you say yes. A host has a look and merges it. It is public, so use whatever name you like.
+          <strong>Then share it.</strong> Take a screenshot, and think about how you would explain the idea to the person next to you. In
+          Claude Code, in your project's folder, paste these one at a time.
         </p>
+        <Command code="/plugin install build-day --marketplace claude-community-cpt/build-days" what="the line that adds the build day skill" />
+        <Command code="/build-day:add-demo" what="the line that shares your demo" />
+        <p>Claude looks through the code for anything harmful and any keys, then helps you share it the way that suits you:</p>
+        <ul class="ways">
+          <li><strong>With us.</strong> Claude opens a pull request on GitHub. A host has a look, and it goes on the <a href="/demos/">demos page</a>.</li>
+          <li><strong>On your own GitHub page.</strong> You get a link that anyone can open, and a place on the demos page too.</li>
+          <li>
+            <strong>As a zip.</strong> No GitHub needed. Post it in the{" "}
+            <a href={SITE.discord} target="_blank" rel="noopener">community Discord</a> and a host checks it and opens it.
+          </li>
+        </ul>
         <p class="small muted">
-          No GitHub account? Show a host and they will help. You can also{" "}
+          Whatever you share is public, so use any name you like. You can also{" "}
           <a href="https://form.typeform.com/to/SygLMeAD" target="_blank" rel="noopener">tell Anthropic about it</a> with their build day form.
         </p>
       </ClimbStep>
@@ -183,7 +191,7 @@ const firstWords = "Hello Claude. I am at a build day in Cape Town and I am new 
         <div class="stack">
           <h2 class="heading" id="summit-title">You made it to the top</h2>
           <p class="muted">Look back at the empty laptop you started with. Now go and see what everyone else made.</p>
-          <p><a class="textlink" href="https://github.com/claude-community-cpt/build-days" target="_blank" rel="noopener">See the build day demos</a></p>
+          <p><a class="textlink" href="/demos/">See the demos</a></p>
         </div>
       </section>
       <p class="restart small" data-again hidden><button class="again" type="button">Clear my progress and start again</button></p>
@@ -411,6 +419,12 @@ const firstWords = "Hello Claude. I am at a build day in Cape Town and I am new 
     padding: var(--space-5);
     border-radius: var(--radius-md);
     background: var(--bg-alt);
+  }
+  .ways {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding-left: 1.2em;
   }
   .tips ul {
     display: grid;

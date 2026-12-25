@@ -1,0 +1,65 @@
+---
+// One demo on the Demos page: its screenshot, whose it is, the idea in the
+// maker's own words, and where to open it or read its code.
+import { Image } from "astro:assets";
+import type { demos } from "../demos";
+
+interface Props {
+  demo: (typeof demos)[number];
+}
+const { demo } = Astro.props;
+---
+
+<article class="demo">
+  <Image class="picture" src={demo.picture} alt={`Screenshot of ${demo.title}`} width={720} height={450} fit="cover" format="webp" quality={76} loading="lazy" />
+  <div class="words">
+    <div class="names">
+      <h3 class="title">{demo.title}</h3>
+      <p class="small muted">by {demo.by}</p>
+    </div>
+    <p class="idea">{demo.idea}</p>
+    <p class="links small">
+      <span class="pill">{demo.track}</span>
+      {demo.link && (
+        <a href={demo.link} target="_blank" rel="noopener nofollow">
+          Open it<span class="visually-hidden">: {demo.title}</span> ({new URL(demo.link).hostname})
+        </a>
+      )}
+      <a href={demo.code} target="_blank" rel="noopener">See the code<span class="visually-hidden"> of {demo.title}</span></a>
+    </p>
+  </div>
+</article>
+
+<style>
+  .demo {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .picture {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    border-bottom: 1px solid var(--line);
+  }
+  .words {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    overflow-wrap: anywhere;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    font-weight: 500;
+  }
+</style>

@@ -6,8 +6,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "demos": "node scripts/fetch-demos.mjs",
+    "dev": "npm run demos && astro dev",
+    "build": "npm run demos && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "lint:html": "html-validate \"dist/**/*.html\"",

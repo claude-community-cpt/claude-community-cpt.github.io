@@ -5,6 +5,7 @@ import LumaEmbed from "../../components/LumaEmbed.astro";
 import Gallery from "../../components/Gallery.astro";
 import { getImage } from "astro:assets";
 import { photosIn } from "../../photos";
+import { demosFrom } from "../../demos";
 import { getEvents, endOf, day, month, longDate, timeRange, whereLine, eventSchema, shareImage, shareText, type EventEntry } from "../../lib";
 
 export async function getStaticPaths() {
@@ -22,6 +23,7 @@ const { event, earlier, later } = Astro.props;
 const { data } = event;
 const { Content } = await render(event);
 const past = endOf(event) < new Date();
+const demos = demosFrom(event.id);
 
 const share = shareText(event);
 
@@ -111,6 +113,19 @@ const around = [
             <h2 class="title">Before you come</h2>
             <p>
               Bring a laptop, and <a href="/build/">set up Claude Code at home</a>. It takes about ten minutes and leaves you more time to build.
+            </p>
+          </section>
+        )
+      }
+
+      {
+        demos.length > 0 && (
+          <section class="split split-frame">
+            <h2 class="title">Demos</h2>
+            <p>
+              <a class="textlink" href={`/demos/#from-${event.id}`}>
+                {demos.length === 1 ? `See ${demos[0].title}` : `See the ${demos.length} demos`}
+              </a>
             </p>
           </section>
         )

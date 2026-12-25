@@ -3,9 +3,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { isLive } from "../src/scripts/form-ids";
+import { readDemo } from "../scripts/fetch-demos.mjs";
 
 // Every page of the site. Add new pages here.
-const pages = ["/", "/events/", "/speak/", "/partner/", "/join/", "/build/", "/downloads/", "/privacy/", "/2026/", "/404.html"];
+const pages = ["/", "/events/", "/speak/", "/partner/", "/join/", "/build/", "/demos/", "/downloads/", "/privacy/", "/2026/", "/404.html"];
 
 function isLuma(url: string) {
   try {
@@ -118,10 +119,10 @@ test("robots.txt lets every crawler in and points to the sitemap", async ({ requ
 
 test("the sitemap lists every real page and no short links", async ({ request }) => {
   const sitemap = await (await request.get("/sitemap-0.xml")).text();
-  for (const path of ["/", "/events/", "/events/2026-12-05-claude-and-coffee/", "/join/", "/speak/", "/partner/", "/build/", "/privacy/", "/2026/"]) {
+  for (const path of ["/", "/events/", "/events/2026-12-05-claude-and-coffee/", "/join/", "/speak/", "/partner/", "/build/", "/demos/", "/privacy/", "/2026/"]) {
     expect(sitemap, path).toContain(`<loc>https://claudecapetown.com${path}</loc>`);
   }
-  for (const path of ["/gallery/", "/demos/", "/404/"]) {
+  for (const path of ["/gallery/", "/404/"]) {
     expect(sitemap, path).not.toContain(`<loc>https://claudecapetown.com${path}</loc>`);
   }
 });
@@ -260,9 +261,8 @@ test("past events show a photo strip that leads to the photos", async ({ page })
   await expect(page.locator("#photos [data-gallery]")).toBeVisible();
 });
 
-test("the old gallery and demos addresses forward to events", async ({ request }) => {
+test("the old gallery address forwards to events", async ({ request }) => {
   expect(await (await request.get("/gallery/")).text()).toContain("/events/#past");
-  expect(await (await request.get("/demos/")).text()).toContain("/events/");
 });
 
 test("the next event box and the Claude radio caption are links", async ({ page }) => {
@@ -875,4 +875,29 @@ test("without JavaScript every build day step is open to read", async ({ browser
   for (const n of [1, 2, 3, 4, 5]) await expect(page.locator(`[data-step="${n}"] .body`)).toBeVisible();
   await expect(page.locator("[data-finish]").first()).toBeHidden();
   await context.close();
+});
+
+test("the demos page shows each demo with its picture, or says they are coming", async ({ page }) => {
+  await page.goto("/demos/");
+  const cards = page.locator("article.demo");
+  if ((await cards.count()) === 0) return expect(page.locator(".empty")).toBeVisible();
+  for (const card of await cards.all()) {
+    await card.scrollIntoViewIfNeeded();
+    await expect.poll(() => card.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(300);
+    await expect(card.getByRole("link", { name: /^See the code/ })).toHaveAttribute("href", /^https:\/\/github\.com\/claude-community-cpt\/build-days\/tree\/main\/demos\/[a-z0-9-]+\/[a-z0-9-]+$/);
+  }
+});
+
+test("a demo's README becomes plain words, and a bad link is dropped", () => {
+  const readme = (link: string) => `---\ntitle: "Lunch planner"\nby: Thandi\ntrack: Everyday\nlink: ${link}\n---\n\nPlans **lunch** around\n[load-shedding](https://example.com) for my_family.\n\nMore.\n`;
+  expect(readDemo(readme("https://thandi.github.io/lunch/"))).toEqual({
+    title: "Lunch planner",
+    by: "Thandi",
+    track: "Everyday",
+    idea: "Plans lunch around load-shedding for my_family.",
+    link: "https://thandi.github.io/lunch/",
+  });
+  for (const bad of ["javascript:alert(1)", "http://example.com", "https://"]) expect(readDemo(readme(bad))!.link, bad).toBeUndefined();
+  expect(readDemo("Just words")).toBeNull();
+  expect(readDemo(readme("https://a.example").replace("Everyday", "Fun"))).toBeNull();
 });
