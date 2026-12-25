@@ -1,5 +1,8 @@
 # Publishes the site to GitHub Pages when main changes, after the checks pass.
 # Also rebuilds every night so finished events move to "Past" by themselves.
+# If any step fails on main, the last job opens an issue (or adds to the open
+# one) so a breakage after an automatic merge is not missed, and closes it
+# again once main is healthy.
 name: Deploy to GitHub Pages
 
 on:
@@ -67,3 +70,38 @@ jobs:
           persist-credentials: false
       - name: QA the live site
         run: scripts/qa.sh --retries 18
+
+  report:
+    name: Report the result
+    needs: [checks, build, deploy, verify]
+    # Runs whether the jobs above passed or failed, but not when the run was cancelled.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the "main is failing" issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FAILED: ${{ contains(needs.*.result, 'failure') }}
+        run: |
+          title="Checks or deploy are failing on main"
+          number=$(gh issue list --repo "$REPO" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          short="${GITHUB_SHA:0:7}"
+          if [ "$FAILED" = "true" ]; then
+            body="The checks, the deploy or the live-site QA failed on main at commit $short. The live site keeps showing the last good version until this is fixed.
+
+          Failed run: $RUN_URL
+
+          If an automatic dependency update caused it, revert that pull request, then add a test that would have caught the problem so the next update is stopped before it merges."
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --repo "$REPO" --body "Still failing at commit $short: $RUN_URL"
+            else
+              gh issue create --repo "$REPO" --title "$title" --body "$body"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --repo "$REPO" --comment "Passing again at commit $short: $RUN_URL"
+          fi
