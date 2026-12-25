@@ -154,7 +154,10 @@ const hosts = [
               <h2 class="heading" id="roundup-title">{SITE.roundup.title}</h2>
               <p class="lede">{SITE.roundup.text}</p>
             </div>
-            <a class="textlink" href="/events/#past">All past events</a>
+            <p class="actions">
+              {SITE.roundup.story && <a class="btn btn-primary" href={SITE.roundup.story.href}>{SITE.roundup.story.label}</a>}
+              <a class="textlink" href="/events/#past">All past events</a>
+            </p>
           </div>
           <YearRoundup events={inRoundup} />
         </div>

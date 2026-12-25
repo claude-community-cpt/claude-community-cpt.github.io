@@ -34,12 +34,14 @@ export const SITE = {
   },
   /**
    * The year's round-up on the home page: every past event of that year as a
-   * picture card. Change the year and the words each January.
+   * picture card. Change the year and the words each January. `story` is the
+   * year's full-screen story; set it to undefined until the year has one.
    */
   roundup: {
     year: "2026",
     title: "2026 in Cape Town",
     text: "Our first year, from the first meetup in August to coffee in December. Thank you to everyone who came.",
+    story: { href: "/2026/", label: "Play 2026, wrapped" } as { href: string; label: string } | undefined,
   },
   repo: "https://github.com/claude-community-cpt/claude-community-cpt.github.io",
 } as const;

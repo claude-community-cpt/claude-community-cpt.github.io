@@ -1,0 +1,768 @@
+/* The 2026 story (src/pages/2026.astro): full-screen chapters over a 3D scene.
+   It loads on that page only. The story has three skies of its own, dusk, day
+   and night, so it looks the same in the light and the dark theme.
+
+   On <html>: `is-3d` once the scene is drawn, `deep` inside a chapter taller
+   than the screen, `past` in the footer, and `data-sky` for the sky on show. */
+:root.story,
+:root.story[data-theme] {
+  color-scheme: light;
+}
+:root.story {
+  /* Sizes that follow the screen. The media queries at the end change them. */
+  --story-title: min(clamp(3.4rem, 17vw, 4.6rem), 18vw);
+  --story-heading: clamp(2.35rem, 10.6vw, 3.1rem);
+  --story-day: 2.6rem;
+  --story-text: var(--text-lede);
+  --story-figure: clamp(3.2rem, 16vw, 4.4rem);
+  --story-photo: 8.25rem;
+  /* Room for the bar above and the arrow below. */
+  --story-top: 5.75rem;
+  --story-foot: 1.75rem;
+  --touch: 2.75rem; /* the smallest thing to tap */
+
+  background: var(--coral); /* play.ts keeps it the colour of the sky */
+  scroll-behavior: auto;
+  scroll-padding-top: 0;
+  scroll-snap-type: y proximity;
+  /* Dragging sideways turns the mountain; up and down still scrolls. */
+  touch-action: pan-y pinch-zoom;
+}
+.story body {
+  display: block;
+  background: none;
+  color: var(--ink);
+}
+.story :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  box-shadow: none;
+}
+/* A button is filled, so its ring takes the colour of the words around it. */
+.story :is(.btn, .next):focus-visible {
+  outline-color: var(--ink);
+}
+.story [data-sky="night"] .btn:focus-visible,
+.story[data-sky="night"] .next:focus-visible,
+.story dialog .btn:focus-visible {
+  outline-color: var(--ivory);
+}
+.story :is(h1, h2):focus {
+  outline: none;
+}
+.story .btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  /* Hidden but still laid out: the scene reads its size from here before it is drawn. */
+  visibility: hidden;
+}
+.is-3d #scene {
+  visibility: visible;
+}
+
+/* ── The bar: one step for each chapter ─────────────────────── */
+.story-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  padding: 0 var(--gutter);
+  transition: color var(--speed-move);
+  pointer-events: none;
+}
+.story-bar :is(a, button) {
+  pointer-events: auto;
+}
+.story[data-sky="night"] .story-bar {
+  color: var(--ivory);
+}
+.past :is(.story-bar, .next) {
+  visibility: hidden;
+}
+.steps {
+  display: flex;
+  gap: var(--space-1);
+}
+.steps a {
+  flex: 1;
+  padding: var(--space-4) 0 var(--space-2);
+  color: inherit;
+}
+.steps a::before {
+  content: "";
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.28;
+  transition: opacity var(--speed-move);
+}
+.steps :is([aria-current], .done)::before {
+  opacity: 1;
+}
+.tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.story-bar .wordmark {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--touch);
+  color: inherit;
+  text-decoration: none;
+}
+.wordmark b {
+  font: inherit;
+}
+.sound {
+  min-height: var(--touch);
+  padding: 0 0 0 var(--space-4);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 var(--text-small) var(--font-body);
+  cursor: pointer;
+}
+
+/* ── Chapters ───────────────────────────────────────────────── */
+.chapter {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--story-top) var(--gutter) var(--story-foot);
+}
+[data-sky="coral"] {
+  --sky: var(--coral);
+}
+[data-sky="day"] {
+  --sky: var(--ivory);
+}
+[data-sky="night"] {
+  --sky: var(--night);
+}
+/* Until there is a 3D scene, each chapter paints its own sky. */
+.chapter {
+  background: var(--sky);
+}
+.is-3d .chapter {
+  background: none;
+}
+.chapter[data-sky="night"] {
+  color: var(--ivory);
+}
+/* Tabbing back to a control brings it out from under the bar. */
+.chapter :is(a, button, input) {
+  scroll-margin-top: var(--story-top);
+}
+/* The gaps between the words belong to the scene, for dragging and tapping. */
+.is-3d .chapter,
+.is-3d .chapter > * {
+  pointer-events: none;
+}
+.is-3d .chapter :is(a, button, label, input, fieldset, img, h1, h2, .lede) {
+  pointer-events: auto;
+}
+.words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  justify-items: start;
+  max-width: 34rem;
+}
+.chapter :is(h1, h2) {
+  font: 300 var(--story-heading) / var(--leading-display) var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.chapter h1 {
+  font-size: var(--story-title);
+}
+h1 span {
+  display: block;
+}
+.chapter .lede {
+  max-width: 34ch;
+  color: inherit;
+  font-size: var(--story-text);
+  line-height: 1.5;
+}
+.chapter a:not(.btn) {
+  color: inherit;
+}
+.date {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font: 600 var(--story-text) / 1 var(--font-label);
+}
+.date b {
+  font: 300 var(--story-day) / 0.8 var(--font-display);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+.hint,
+.note {
+  font-size: var(--text-small);
+}
+.note {
+  max-width: 46ch;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+}
+
+/* ── Photo prints ───────────────────────────────────────────── */
+.prints {
+  display: flex;
+  justify-content: center;
+  padding-inline-end: var(--space-7); /* clear of the arrow */
+}
+.prints a {
+  flex: 0 1 var(--story-photo);
+  min-width: 0;
+  padding: 5px;
+  border-radius: 4px;
+  background: var(--sticker-edge);
+  box-shadow: var(--shadow-sticker);
+  transition: transform var(--speed-move) var(--ease-out);
+}
+.prints a:nth-child(1) {
+  transform: rotate(-5deg) translateY(4px);
+}
+.prints a:nth-child(2) {
+  z-index: 1;
+  margin-inline: -6px;
+  transform: rotate(2deg) translateY(-8px);
+}
+.prints a:nth-child(3) {
+  transform: rotate(6deg) translateY(6px);
+}
+.prints a:is(:hover, :focus-visible) {
+  z-index: 2;
+  transform: translateY(-10px) scale(1.04);
+}
+.prints img {
+  display: block;
+  width: 100%;
+  border-radius: 2px;
+  background: var(--accent-tint);
+}
+.story dialog {
+  max-width: min(94vw, 56rem);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--night);
+}
+.story dialog::backdrop {
+  background: rgb(20 20 19 / 0.8);
+}
+.story dialog img {
+  display: block;
+  /* The Close button and the frame need the rest, also on a phone on its side. */
+  max-height: calc(100vh - 9rem);
+  max-height: calc(100svh - 9rem);
+  margin: 0 auto var(--space-3);
+  border-radius: var(--radius-sm);
+}
+.story dialog .btn {
+  display: flex;
+  margin: auto;
+}
+
+/* ── The agent's loop ───────────────────────────────────────── */
+.loop {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.loop ol {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  max-width: 27rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.loop li {
+  flex: 1;
+  padding: var(--space-2) 0;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-sm);
+  font: 600 var(--text-small) / 1.2 var(--font-label);
+  text-align: center;
+  transition:
+    background var(--speed-quick),
+    border-color var(--speed-quick),
+    color var(--speed-quick);
+}
+.loop li.on {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: var(--ink);
+}
+.log {
+  display: flex;
+  align-items: center;
+  max-width: 34ch;
+  min-height: 3em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* ── The coffee tables ──────────────────────────────────────── */
+.coffee {
+  justify-content: flex-start;
+}
+.tables {
+  display: grid;
+  gap: var(--space-2);
+}
+.tables svg {
+  justify-self: center;
+  width: 100%;
+  max-width: 27.5rem;
+  max-height: 34vh;
+  max-height: 34svh;
+  overflow: visible;
+}
+.tables .top {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.tables text {
+  font: 300 1.625rem var(--font-display);
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--ink);
+}
+.guest {
+  transition: transform 1.1s var(--ease-out);
+}
+.guest circle {
+  fill: var(--ivory);
+  stroke: var(--ink);
+  stroke-width: 2;
+  transition: fill var(--speed-move) 0.6s;
+}
+.guest.met circle {
+  fill: var(--ink);
+}
+.guest.you circle {
+  fill: var(--coral);
+}
+/* On a phone the count stands above the button, clear of the arrow in the corner. */
+.tables .row {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
+.tables .log {
+  min-height: 0;
+}
+
+/* ── The numbers ────────────────────────────────────────────── */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-5);
+  width: 100%;
+  margin: var(--space-1) 0;
+}
+.figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.figures dd {
+  margin: 0;
+  font: 300 var(--story-figure) / 0.95 var(--font-display);
+  font-variant-numeric: lining-nums;
+}
+.figures dt {
+  line-height: 1.3;
+}
+
+/* ── The card ───────────────────────────────────────────────── */
+.maker {
+  justify-content: flex-start;
+}
+.maker fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.maker legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+.maker fieldset label {
+  position: relative;
+}
+/* The real tick box lies over its label, so it can be tapped and reached by keyboard. */
+.maker fieldset input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.maker fieldset span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--sky, var(--ivory));
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+.maker .picks span {
+  padding: 0 var(--space-4) 0 var(--space-2);
+  border-radius: var(--radius-pill);
+}
+.picks canvas {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.picks input:checked + span {
+  background: var(--ink);
+  color: var(--ivory);
+}
+.skies [data-sky="night"] {
+  color: var(--ivory);
+}
+.skies input:checked + span {
+  box-shadow:
+    0 0 0 2px var(--ivory),
+    0 0 0 4px var(--ink);
+}
+.maker input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3) var(--space-5);
+  font-size: var(--text-small);
+}
+.who {
+  display: grid;
+  gap: var(--space-2);
+}
+.who input {
+  width: 13rem;
+  max-width: 100%;
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: inherit;
+  font: 400 var(--text-body) var(--font-body); /* smaller, and an iPhone zooms in to it */
+}
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-7);
+}
+.picture {
+  width: min(100%, 20.5rem);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--coral);
+  box-shadow: var(--shadow-sticker);
+}
+.picture img {
+  display: block;
+  width: 100%;
+}
+.keep {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+/* ── The end, and on to the site's footer ───────────────────── */
+.finale .low {
+  display: grid;
+  gap: var(--space-4);
+}
+.finale .note {
+  padding-inline-end: var(--space-8); /* clear of the arrow */
+}
+.moving {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-3d .moving {
+    display: inline;
+  }
+}
+.story .site-footer {
+  position: relative; /* in front of the scene */
+  scroll-snap-align: end;
+}
+.next {
+  position: fixed;
+  right: max(0.875rem, var(--gutter) - 0.5rem);
+  bottom: 1.125rem;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ivory);
+  cursor: pointer;
+  transition:
+    rotate var(--speed-move) var(--ease-out),
+    background var(--speed-move),
+    color var(--speed-move);
+}
+.story[data-sky="night"] .next {
+  background: var(--ivory);
+  color: var(--ink);
+}
+.next svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.next.back {
+  rotate: 180deg;
+}
+
+/* ── Short phones ───────────────────────────────────────────── */
+@media (max-width: 899px) and (max-height: 700px) {
+  :root.story {
+    --story-heading: 2.1rem;
+    --story-day: 2rem;
+    --story-text: 1rem;
+    --story-photo: 6.5rem;
+    --story-top: 5.25rem;
+  }
+  .chapter {
+    gap: var(--space-3);
+  }
+}
+
+/* ── Wide screens: words on the left, the mountain on the right ─ */
+@media (min-width: 900px), (min-width: 640px) and (max-height: 480px) {
+  :root.story {
+    --story-title: clamp(5rem, 9.4vw, 10rem);
+    --story-heading: clamp(3rem, 4.6vw, 4.6rem);
+    --story-day: 4rem;
+    --story-text: 1.2rem;
+    --story-figure: clamp(4rem, 6.5vw, 6.4rem);
+    --story-photo: 11.875rem;
+    --story-top: 7rem;
+    --story-foot: 3.5rem;
+  }
+  .chapter {
+    justify-content: center;
+    gap: var(--space-6);
+  }
+  .chapter > * {
+    width: min(44vw, 38rem);
+  }
+  .chapter .lede {
+    max-width: 40ch;
+  }
+  .cover {
+    justify-content: flex-start;
+    padding-top: max(var(--story-top), 15vh);
+  }
+  .cover .words {
+    width: 100%;
+    max-width: none;
+    gap: var(--space-5);
+  }
+  h1 .year {
+    display: inline;
+  }
+  h1 .end {
+    margin-inline-start: 0.9em;
+  }
+  .prints {
+    justify-content: flex-start;
+    padding-inline: var(--space-2) 0;
+  }
+  .tables svg {
+    justify-self: start;
+    max-width: 30rem;
+    max-height: 36vh;
+  }
+  .tables .row {
+    flex-direction: row;
+    align-items: center;
+  }
+  .tables .log {
+    flex: 1;
+  }
+  .maker {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-7);
+  }
+  .maker .words {
+    width: min(42vw, 36rem);
+  }
+  .maker .result {
+    width: 21rem;
+    padding: 0;
+  }
+  .finale {
+    justify-content: space-between;
+  }
+}
+
+/* ── A very narrow phone: the count wraps before it reaches the arrow ── */
+@media (max-width: 345px) {
+  .tables .log {
+    max-width: calc(100% - 3.5rem);
+  }
+}
+
+/* ── A laptop window with the browser's bars showing ────────── */
+@media (min-width: 900px) and (min-height: 481px) and (max-height: 820px) {
+  :root.story {
+    --story-title: clamp(5rem, 8.6vw, 8rem);
+    --story-heading: clamp(2.6rem, 3.8vw, 3.6rem);
+    --story-day: 3rem;
+    --story-text: 1.1rem;
+    --story-figure: 4rem;
+    --story-photo: 9.375rem;
+    --story-top: 5.75rem;
+    --story-foot: 2rem;
+  }
+  .chapter {
+    gap: var(--space-5);
+  }
+  .cover {
+    padding-top: 6.5rem;
+  }
+  .tables svg {
+    max-width: 24rem;
+  }
+  .maker .result {
+    width: 18.5rem;
+  }
+}
+
+/* ── A phone on its side ────────────────────────────────────── */
+@media (min-width: 640px) and (max-height: 480px) {
+  :root.story {
+    --story-title: 3.6rem;
+    --story-heading: 2rem;
+    --story-day: 1.9rem;
+    --story-text: 0.95rem;
+    --story-figure: 2.5rem;
+    --story-photo: 5.75rem;
+    --story-top: 4.75rem;
+    --story-foot: 1.25rem;
+  }
+  .chapter {
+    gap: var(--space-3);
+  }
+  .cover {
+    padding-top: var(--story-top);
+  }
+  .words,
+  .cover .words {
+    gap: var(--space-2);
+  }
+  .figures {
+    gap: var(--space-1) var(--space-5);
+  }
+  .loop {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .loop ol {
+    grid-column: 1 / -1;
+  }
+  .loop .btn {
+    order: 1;
+  }
+  .loop .log {
+    order: 2;
+  }
+  .tables {
+    grid-template-columns: 13.75rem 1fr;
+    align-items: center;
+  }
+  .tables .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .maker {
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+}
+
+/* ── High contrast: the browser picks the colours, so say what is chosen in its own ── */
+@media (forced-colors: active) {
+  .maker input:checked + span,
+  .loop li.on {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .story-bar {
+    background: Canvas;
+  }
+  .steps a::before {
+    background: CanvasText;
+  }
+}
+
+/* ── Without JavaScript: the words, the photos and the links ── */
+:root:not(.js) :is(#begin, .hint, #sound, #run, #log, .tables, .needs-js, #card, .next) {
+  display: none;
+}
