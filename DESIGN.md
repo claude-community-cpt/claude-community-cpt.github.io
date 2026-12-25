@@ -138,6 +138,7 @@ characters (`max-width: var(--measure)`).
 | Gallery | `<Gallery folder="2026-08-27-claude-kickoff-build" />`. The photos of one event, shown on its page. A photo opens a full-screen view with previous and next arrows, arrow keys, swipe and a counter. |
 | Photo strip | `<PhotoStrip folder="…" href="…" label="…" />`. The first few photos as one link. Past event rows add it automatically. |
 | Command | `<Command code="claude --version" what="the check command" />`. Something to paste, with a Copy button. `what` is read out by screen readers. Add `words` for a sentence instead of a command. The page needs `src/scripts/build-day.ts` for the button to work. |
+| Demo card | `<DemoCard demo={demo} />`. A demo with its screenshot, maker, idea and links. Built from the build-days repository. |
 | Year round-up | `<YearRoundup events={events} />`. One year of past events as picture cards on the home page, each a link to its event page. The first photo in the event's gallery is the picture; without photos the card shows the date. The year, the words and the button to the year's story are `SITE.roundup` in `src/lib.ts`. |
 | Year calendar | `<YearCalendar from="2026" to="2027" />`. A tear-off calendar beside the "Next up" words while nothing is on. The old year tears off as the visitor scrolls past. The years are `SITE.betweenEvents.years` in `src/lib.ts`. For coral sections. |
 | Lean | Add `class="leans"` and `data-tilt="6"` to a card that is a link, and it leans up to that many degrees towards a mouse. Import `src/scripts/tilt.ts` in the component. For picture cards and tickets, not for text or forms. |
@@ -256,6 +257,21 @@ progress.
   scrolls away, so only one thing sticks.
 - Commands change. Before each build day, check them against
   https://code.claude.com/docs/en/setup.
+
+## The demos page
+
+`/demos/` shows what people built, grouped by event. Nobody edits it by hand.
+
+- The demos live in the [build-days repository](https://github.com/claude-community-cpt/build-days/tree/main/demos).
+  `scripts/fetch-demos.mjs` reads them before each build and keeps only the
+  screenshot and the words at the top of the README.
+- A merged demo appears after the nightly build. To show it at once, open
+  Actions, then "Deploy to GitHub Pages", and choose "Run workflow".
+- Never host a demo's code on claudecapetown.com. A script on this address could
+  read what the Table Mixer's host page keeps in the browser. A demo that is
+  online lives on its maker's own site, and the card links to it.
+- A demo without a complete README and screenshot is left out, with a line in
+  the build log.
 
 ## Accessibility checklist for a new page
 

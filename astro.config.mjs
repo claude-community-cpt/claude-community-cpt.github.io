@@ -49,14 +49,12 @@ export default defineConfig({
   // or redirect here: the two would collide.)
   redirects: {
     "/gallery": "/events/#past",
-    // The Demos page is retired until there are demos to show.
-    "/demos": "/events/",
   },
   integrations: [
     devStyleguide,
     sitemap({
       // Utility pages that should not show up in search.
-      filter: (page) => !/\/(gallery|demos|404)\/?$/.test(page),
+      filter: (page) => !/\/(gallery|404)\/?$/.test(page),
       serialize: (item) => ({ ...item, lastmod: lastChanged(item.url) }),
     }),
   ],
