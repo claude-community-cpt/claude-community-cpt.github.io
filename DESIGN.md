@@ -206,7 +206,7 @@ from across Table Bay and drawn in the site's dots.
 
 ### The story page
 
-`/2026/` tells the community's first year in nine full-screen chapters, over a
+`/2026/` tells the community's first year in ten full-screen chapters, over a
 3D Table Mountain with Clawd as the guide. It is the one page that sets the
 usual layout aside:
 

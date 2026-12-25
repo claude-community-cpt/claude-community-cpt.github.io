@@ -4,6 +4,7 @@
 // guide. The words are here. What happens is in src/scripts/story/, and
 // DESIGN.md has a section on it ("The story page").
 import { getImage } from "astro:assets";
+import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
 import { photosIn } from "../photos";
 import { SITE } from "../lib";
@@ -17,6 +18,7 @@ const chapters = [
   ["animation", "Animation and VFX"],
   ["agents", "Agent workshop"],
   ["coffee", "Claude and Coffee"],
+  ["tables", "The coffee tables"],
   ["numbers", "The numbers"],
   ["card", "Your card"],
   ["next-year", "See you in 2027"],
@@ -49,7 +51,13 @@ const photos = {
     ["vfx-06.jpg", "The Claude Community globe on the big screen"],
     ["vfx-09.jpg", "The audience at the school's workstations"],
   ]),
+  coffee: await prints("2026-12-05-claude-and-coffee", [
+    ["coffee-03.jpg", "Stirring a coffee at the bar"],
+    ["coffee-01.jpg", "Everyone together around the Claude Community Cape Town banner"],
+    ["coffee-02.jpg", "A table deep in conversation"],
+  ]),
 };
+const coffeePhotographer = (await getEntry("events", "2026-12-05-claude-and-coffee"))?.data.photographer;
 
 // Counted on 25 December 2026. Hours are the start and end times in the event
 // files, pull requests are those merged across our repositories on GitHub, and
@@ -165,11 +173,28 @@ const guests = Array.from({ length: 33 }, (_, i) => i).reverse(); // you are gue
     </div>
   </section>
 
-  <section class="chapter coffee" id="coffee" data-sky="day">
+  <section class="chapter" id="coffee" data-sky="day">
     <div class="words">
       <p class="date"><b>5</b> December</p>
       <h2>And ended with coffee</h2>
-      <p class="lede">Claude &amp; Coffee. No laptops, no talks: 33 guests, four tables, three rounds. <span class="needs-js">You are the coral dot.</span></p>
+      <p class="lede">Claude &amp; Coffee. A Saturday morning of table conversations, with no laptops and no talks.</p>
+      {
+        coffeePhotographer && (
+          <p class="note">
+            Photos by {coffeePhotographer.name}, <a href={coffeePhotographer.url} target="_blank" rel="noopener">{coffeePhotographer.handle}</a>
+          </p>
+        )
+      }
+    </div>
+    <div class="low prints">
+      {photos.coffee.map((p) => <a href={p.large}><img src={p.small} alt={p.alt} width="400" height="500" loading="lazy" draggable="false" /></a>)}
+    </div>
+  </section>
+
+  <section class="chapter coffee" id="tables" data-sky="day">
+    <div class="words">
+      <h2>Every round, a new table</h2>
+      <p class="lede">33 guests, four tables, three rounds. <span class="needs-js">You are the coral dot.</span></p>
     </div>
     <div class="low tables">
       <svg viewBox="0 0 340 250" role="img" aria-label="Four tables seen from above, with 33 guests around them">

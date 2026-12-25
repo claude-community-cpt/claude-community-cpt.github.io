@@ -31,6 +31,8 @@ interface Stop {
   /** Kilometres to keep in view above and below the target, on a phone. */
   fit?: [number, number];
   foot?: boolean;
+  /** The chapter with the coffee tables, where Clawd fits in under them on a phone. */
+  tables?: boolean;
   centre: [Spot, Spot];
 }
 interface Camera {
@@ -202,7 +204,8 @@ export async function createScene(canvas: HTMLCanvasElement, { still, force = fa
     { sky: "day", at: "roamwork", size: 1.0, prop: "laptop", across: [3.4, 6.2], yaw: -0.42, pitch: 0.24, dist: 9, fit: [2.05, 0.1], centre: [[0.35, 0.3], [0.67, 0.3]] },
     { sky: "coral", at: "school", size: 1.0, prop: "board", across: [3.45, 6.4], yaw: 0.5, pitch: 0.17, dist: 9, fit: [1.85, 0.1], centre: [[0.35, 0.3], [0.68, 0.3]] },
     { sky: "night", at: "roamwork", size: 0.95, prop: "wand", across: [6.6, 9.2], yaw: 0.0, pitch: 0.36, dist: 12, look: [0.35, 0.2, -1.1], fit: [2.7, 0.7], centre: [[0.5, 0.36], [0.72, 0.36]] },
-    { sky: "day", at: "roamwork", size: 1.0, prop: "mug", across: [3.6, 6.4], yaw: 0.28, pitch: 0.12, dist: 9, centre: [[0.4, 0.03], [0.7, 0.26]] },
+    { sky: "day", at: "roamwork", size: 1.0, prop: "mug", across: [3.4, 6.2], yaw: -0.3, pitch: 0.2, dist: 9, fit: [1.85, 0.1], centre: [[0.35, 0.3], [0.67, 0.3]] },
+    { sky: "day", at: "roamwork", size: 1.0, prop: "mug", tables: true, across: [3.6, 6.4], yaw: 0.28, pitch: 0.12, dist: 9, centre: [[0.4, 0.03], [0.7, 0.26]] },
     { sky: "coral", at: "summit", size: 0.85, prop: "ring", across: [4.7, 7.6], yaw: -0.55, pitch: 0.36, dist: 11, look: [-0.2, 1.3, 1.2], fit: [1.5, 0.2], centre: [[0.5, 0.15], [0.7, 0.4]] },
     { sky: "day", at: "summit", size: 0.7, across: [5.2, 9.0], yaw: -0.35, pitch: 0.12, dist: 12, look: [-0.3, 0.6, 0.5], centre: [[0.5, -0.14], [0.74, 0.12]] },
     { sky: "night", at: "summit", size: 0.72, across: [5.2, 10.5], yaw: 0.0, pitch: 0.1, dist: 13, look: [-0.25, 0.5, 0.4], foot: true, centre: [[0.5, 0.27], [0.6, 0.16]] },
@@ -259,7 +262,7 @@ export async function createScene(canvas: HTMLCanvasElement, { still, force = fa
       }
       if (!wide && stop.foot) view.centre = [0.5, (low + 4) / height];
       // On a phone Clawd fits himself into the space under the coffee tables, or steps out of it.
-      if (stop.prop === "mug" && !wide) {
+      if (stop.tables && !wide) {
         view.across = clamp(width / Math.max(1, state.room * 0.66), 3.4, 6.5);
         view.centre = [0.34, state.room > 90 ? (under + 14) / height : inView(-0.4)];
       }

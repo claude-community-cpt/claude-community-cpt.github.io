@@ -116,7 +116,7 @@ upcoming, and it is the pattern to copy.
   repeat the date and venue as a list, because the page already shows them.
 - Leave out any optional field you have no value for. Do not add fields that
   are not in `src/content.config.ts`.
-- `slides`, `photos`, `gallery` and `galleryAlt` are added after the event;
+- `slides`, `photos`, `gallery`, `galleryAlt` and `photographer` are added after the event;
   see "After the event" in `docs/adding-an-event.md`.
 
 ### Wording and privacy

@@ -234,6 +234,14 @@ test("event photos open full size, step through and close with Escape", async ({
   await expect(links.last()).toBeFocused();
 });
 
+test("the coffee morning's photographer is credited beside the photos", async ({ page }) => {
+  for (const [path, part] of [["/events/2026-12-05-claude-and-coffee/", "#photos"], ["/2026/", "#coffee"]]) {
+    await page.goto(path);
+    await expect(page.locator(part), path).toContainText("Photos by Elan van Biljon");
+    await expect(page.locator(part).getByRole("link", { name: "@my.lovely.limbo" }), path).toHaveAttribute("href", "https://www.instagram.com/my.lovely.limbo/");
+  }
+});
+
 test("the full-screen photo view has no accessibility violations", async ({ page }) => {
   await page.goto(eventWithPhotos);
   await page.locator("[data-gallery] a").first().click();
@@ -669,7 +677,7 @@ test("the story's agent fetches every strawberry, and the tables mix", async ({ 
   await page.getByRole("button", { name: "Run the agent" }).click();
   await expect(page.locator("#log")).toHaveText("Three strawberries, three times round the loop.", { timeout: 20_000 });
 
-  await chapter(page, "coffee");
+  await chapter(page, "tables");
   const met = async () => Number((await page.locator("#met").textContent())!.match(/met (\d+)/)![1]);
   const first = await met();
   await page.getByRole("button", { name: "Next round" }).click();
@@ -721,7 +729,7 @@ test("the story in 3D stands in the same place while a phone's address bar shows
     await expect(page.locator("html")).toHaveClass(/is-3d/, { timeout: 15_000 });
     const tall = await page.locator("#scene").evaluate((scene) => scene.clientHeight);
     const pictures: Buffer[] = [];
-    for (const id of ["kickoff", "agents", "coffee", "next-year"]) {
+    for (const id of ["kickoff", "agents", "tables", "next-year"]) {
       await chapter(page, id);
       await expect(page.locator(`.steps a[href="#${id}"]`)).toHaveAttribute("aria-current", "step");
       await page.waitForTimeout(700);

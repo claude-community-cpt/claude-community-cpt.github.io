@@ -43,6 +43,8 @@ const events = defineCollection({
     gallery: z.string().optional(),
     /** Alt text for gallery photos, keyed by file name. */
     galleryAlt: z.record(z.string(), z.string()).default({}),
+    /** Who took them, named beside the photos, with a link to their work. */
+    photographer: z.object({ name: z.string(), handle: z.string(), url: z.url() }).optional(),
     /** Hide from the site without deleting the file. */
     draft: z.boolean().default(false),
   }),

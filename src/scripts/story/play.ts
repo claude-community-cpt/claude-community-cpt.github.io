@@ -21,7 +21,7 @@ const chapters = all<HTMLElement>(".chapter");
 const chapterOf = (id: string) => chapters.findIndex((c) => c.id === id);
 const COVER = 0;
 const AGENTS = chapterOf("agents");
-const COFFEE = chapterOf("coffee");
+const TABLES = chapterOf("tables");
 const NUMBERS = chapterOf("numbers");
 const CARD = chapterOf("card");
 const LAST = chapters.length - 1;
@@ -122,7 +122,7 @@ function measure() {
     return;
   }
   let head = words.bottom - 6;
-  if (here === COFFEE) {
+  if (here === TABLES) {
     head = place(".low").bottom;
     scene.state.room = head - hidden;
   }

@@ -71,6 +71,10 @@ photos: https://photos.app.goo.gl/…            # a shared album link
 gallery: 2026-12-05-claude-and-coffee          # a folder in src/assets/gallery/
 galleryAlt:
   01.jpg: What the photo shows, in a few words
+photographer:                                  # credited beside the photos
+  name: Elan van Biljon
+  handle: "@my.lovely.limbo"
+  url: https://www.instagram.com/my.lovely.limbo/
 ```
 
 - **Slides**: put the PDF in `public/talks/`, named with the event date, and
