@@ -61,7 +61,8 @@
     }
   ],
   "lockFileMaintenance": {
-    "description": "Refreshes the lock file every Monday (the preset's schedule) and merges it when the checks pass. This is also how fixes for packages we do not list ourselves arrive.",
+    "description": "Refreshes the lock file every Monday (the preset's schedule) and merges it when the checks pass. This is also how fixes for packages we do not list ourselves arrive. A refresh has no release date, so the waiting period has to be off here or it waits for ever.",
+    "minimumReleaseAge": null,
     "automerge": true
   },
   "vulnerabilityAlerts": {
