@@ -246,6 +246,9 @@ progress.
 
 - The stops, their places and heights, and the trail are in `src/climb.ts`. The
   words of each stop are in `src/pages/build.astro`.
+- The choice above the climb is there because it catches people out: the event's
+  API credits need a Claude Platform account and Claude Code in the terminal.
+  They don't work with a Claude.ai plan or in the desktop app. Keep it first.
 - The starter prompts are in `src/prompts.ts`. "Open in Claude Code" links only
   work on a computer where Claude Code has been used once, so "Copy" is always
   beside them.

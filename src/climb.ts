@@ -3,7 +3,7 @@
 
 export const stops = [
   { id: "install", title: "Install Claude Code", place: "Kloof Nek", height: "230 m", when: "At home, 5 minutes" },
-  { id: "account", title: "Make a Console account", place: "Lower cable station", height: "363 m", when: "At home, 5 minutes" },
+  { id: "account", title: "Make a Claude Platform account", place: "Lower cable station", height: "363 m", when: "At home, 5 minutes" },
   { id: "hello", title: "Load your credits and say hello", place: "Foot of Platteklip Gorge", height: "380 m", when: "On the day" },
   { id: "build", title: "Build something small", place: "Top of the gorge", height: "1,060 m", when: "On the day" },
   { id: "show", title: "Show it, then share it", place: "Maclear's Beacon", height: "1,086 m", when: "On the day" },

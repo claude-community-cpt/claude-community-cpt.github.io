@@ -26,7 +26,7 @@ The community is run by volunteer Claude Community Ambassadors. It is not run by
 - [Home](${url("/", site)}): What the community is, the next event and the kinds of events it runs
 - [Events](${url("/events/", site)}): Every upcoming and past event, with dates, venues and links to register
 - [Join](${url("/join/", site)}): How to take part. There is nothing to sign up for: come to an event
-- [Build day](${url("/build/", site)}): Five steps from an empty laptop to a demo: install Claude Code, load event credits, find an idea, and share what you made. Has fixes for common setup errors
+- [Build day](${url("/build/", site)}): Five steps from an empty laptop to a demo: install Claude Code, load event credits, find an idea, and share what you made. Event API credits need a Claude Platform account and Claude Code in the terminal; they do not work with a Claude.ai plan or the Claude desktop app. Has fixes for common setup errors
 - [Demos](${url("/demos/", site)}): What people built at build days and workshops, with screenshots and links
 - [Downloads](${url("/downloads/", site)}): Free wallpapers and animated Zoom backgrounds, each in a day and a night version
 - [Cape Town 2026, wrapped](${url("/2026/", site)}): The community's first year as an interactive story, with a card to make and keep at the end

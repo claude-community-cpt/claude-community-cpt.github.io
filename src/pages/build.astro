@@ -34,6 +34,44 @@ const firstWords = "Hello Claude. I am at a build day in Cape Town and I am new 
 >
   <PageHead title="Build day" lede="From an empty laptop to a demo on the big screen, in five stops up Table Mountain. Do the first two at home and you can start building when you arrive." />
 
+  <section class="wrap pay" aria-labelledby="pay-title">
+    <h2 class="heading" id="pay-title">First, choose how you'll use Claude</h2>
+    <p class="lede">
+      <strong>The event's API credits don't work with a Claude.ai plan or in the Claude desktop app.</strong> They only work with a Claude
+      Platform account, and you use them in Claude Code in the terminal.
+    </p>
+    <div class="two">
+      <div class="card way">
+        <h3 class="title">With the event's credits</h3>
+        <dl>
+          <dt>Use</dt>
+          <dd>Claude Code in the terminal, also called the CLI</dd>
+          <dt>Sign in with</dt>
+          <dd>A Claude Platform account from platform.claude.com</dd>
+          <dt>You pay</dt>
+          <dd>Nothing, and you don't need a Claude plan</dd>
+          <dt>Event credits</dt>
+          <dd>Yes</dd>
+        </dl>
+        <p class="small muted">Do all five stops below.</p>
+      </div>
+      <div class="card way">
+        <h3 class="title">With your own paid Claude plan</h3>
+        <dl>
+          <dt>Use</dt>
+          <dd>The Claude desktop app, or Claude Code in the terminal</dd>
+          <dt>Sign in with</dt>
+          <dd>Your Claude.ai account</dd>
+          <dt>You pay</dt>
+          <dd>Your usual plan</dd>
+          <dt>Event credits</dt>
+          <dd>No, they won't work here</dd>
+        </dl>
+        <p class="small muted">That's fine too. Skip stop 2 and the credits in stop 3. The free Claude plan doesn't include Claude Code.</p>
+      </div>
+    </div>
+  </section>
+
   <div class="wrap route" data-route>
     <aside class="view" aria-label="Your climb">
       <Climb />
@@ -79,16 +117,18 @@ const firstWords = "Hello Claude. I am at a build day in Cape Town and I am new 
           }
         </fieldset>
         <p class="small muted">
-          New to the terminal? Anthropic has a <a href={`${docs}/terminal-guide`} target="_blank" rel="noopener">short guide</a>. If you
-          have a paid Claude plan, the <a href={`${docs}/desktop-quickstart`} target="_blank" rel="noopener">desktop app</a> has Claude
-          Code too, with no terminal at all.
+          New to the terminal? Anthropic has a <a href={`${docs}/terminal-guide`} target="_blank" rel="noopener">short guide</a>.
+        </p>
+        <p class="small muted">
+          Using your own paid plan? The <a href={`${docs}/desktop-quickstart`} target="_blank" rel="noopener">desktop app</a> has Claude
+          Code too, with no terminal. The event's credits don't work there.
         </p>
       </ClimbStep>
 
       <ClimbStep id="account">
         <p>
-          When an event comes with free credits, they go to an organisation in the <strong>Claude Console</strong>. That is separate
-          from the Claude app, even with the same email address. It catches more people out than anything else on the day.
+          The event's API credits go into a <strong>Claude Platform</strong> account, which is also called the Claude Console. It is
+          separate from Claude.ai and the Claude app, even with the same email address, and a paid Claude plan doesn't include it.
         </p>
         <ol class="todo">
           <li><p>Go to <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a> and sign in or make an account.</p></li>
@@ -101,16 +141,17 @@ const firstWords = "Hello Claude. I am at a build day in Cape Town and I am new 
           </li>
           <li><p>Stop there. You don't need to buy any credits for the day.</p></li>
         </ol>
-        <p class="small muted">Already pay for Claude? A paid plan includes Claude Code, so you can use that instead. The free plan doesn't.</p>
+        <p class="small muted">Using your own paid Claude plan instead of the credits? Skip this stop.</p>
       </ClimbStep>
 
       <ClimbStep id="hello">
         <ol class="todo">
           <li>
-            <p><strong>Load your credits.</strong> The hosts share a link on the day. Open it and choose the organisation you made.</p>
+            <p><strong>Load your credits.</strong> The hosts share a link on the day. Open it and choose the organisation you made on the Claude Platform.</p>
             <p class="small muted">
               Check that they arrived under{" "}
-              <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">Billing in the Console</a>.
+              <a href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener">Billing on the Claude Platform</a>. You won't
+              see them on Claude.ai or in the desktop app.
             </p>
           </li>
           <li>
@@ -118,7 +159,16 @@ const firstWords = "Hello Claude. I am at a build day in Cape Town and I am new 
             <Command code="mkdir my-demo; cd my-demo; claude" what="the start command" />
           </li>
           <li>
-            <p><strong>Sign in.</strong> Choose "Anthropic Console account", then sign in with it in the browser. On a paid Claude plan, choose that instead.</p>
+            <p>
+              <strong>Sign in with your Platform account.</strong> Choose "Anthropic Console account", then sign in with it in the browser.
+              Don't choose the Claude subscription, or your credits won't be used.
+            </p>
+            <p class="small muted">
+              Used Claude Code with your Claude plan before? It is still signed in to that. Type{" "}
+              <code>/login</code> to switch, and{" "}
+              <code>/status</code> to see which account you are on.
+            </p>
+            <p class="small muted">Using your own plan today? Choose the Claude subscription instead.</p>
             <p class="small muted">Browser didn't open? Press C to copy the address and paste it in yourself.</p>
           </li>
           <li>
@@ -252,6 +302,40 @@ const firstWords = "Hello Claude. I am at a build day in Cape Town and I am new 
 </script>
 
 <style>
+  .pay {
+    display: grid;
+    gap: var(--space-4);
+    padding-bottom: var(--section);
+  }
+  .pay strong {
+    color: var(--text);
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-3);
+  }
+  .way {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-4);
+  }
+  .way dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+  }
+  .way dt {
+    color: var(--text-muted);
+  }
+  .way dd {
+    margin: 0;
+    font-weight: 500;
+  }
+
   .route {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);

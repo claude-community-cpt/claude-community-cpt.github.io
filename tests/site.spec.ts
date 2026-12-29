@@ -834,6 +834,8 @@ test("a pasted error finds its fix, and an unknown one becomes a question", asyn
     ["OAuth error: Invalid code. Please make sure the full code was copied", "login-code"],
     ['API Error: 403 {"error":{"type":"forbidden","message":"Request not allowed"}}', "forbidden-login"],
     ["Credit balance is too low", "no-credit"],
+    ["You've hit your session limit", "credits-on-plan"],
+    ["my event credits don't show in the desktop app", "credits-on-plan"],
     ["Not logged in · Please run /login", "not-logged-in"],
     ["curl: (6) Could not resolve host: claude.ai", "network"],
     ["dyld: cannot load 'claude' (load command 0x80000034 is unknown)", "old-computer"],
@@ -900,4 +902,12 @@ test("a demo's README becomes plain words, and a bad link is dropped", () => {
   for (const bad of ["javascript:alert(1)", "http://example.com", "https://"]) expect(readDemo(readme(bad))!.link, bad).toBeUndefined();
   expect(readDemo("Just words")).toBeNull();
   expect(readDemo(readme("https://a.example").replace("Everyday", "Fun"))).toBeNull();
+});
+
+test("the build day page says up front where the event's credits work", async ({ page }) => {
+  await page.goto("/build/");
+  const choice = page.getByRole("region", { name: "First, choose how you'll use Claude" });
+  await expect(choice).toContainText("don't work with a Claude.ai plan or in the Claude desktop app");
+  // It has to come before the first stop, where people start installing things.
+  expect(await choice.evaluate((el) => !!(el.compareDocumentPosition(document.querySelector("[data-step]")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 });
