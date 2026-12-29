@@ -9,3 +9,6 @@ dist/
 # Test output
 test-results/
 playwright-report/
+
+# Demos from the build-days repository, fetched before each build
+src/assets/demos/

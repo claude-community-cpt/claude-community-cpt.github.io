@@ -1,0 +1,93 @@
+---
+// What people built at our events. The demos live in the build-days repository
+// and arrive here with each build ("The demos page" in DESIGN.md).
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import DemoCard from "../components/DemoCard.astro";
+import { demos, demosFrom } from "../demos";
+import { getEvents, longDate } from "../lib";
+
+const { all } = await getEvents();
+const groups = [...new Set(demos.map((d) => d.event))].map((id) => ({ id, event: all.find((e) => e.id === id), demos: demosFrom(id) }));
+---
+
+<Base title="Demos" description="See what people built with Claude at the Cape Town build days and workshops, and share your own demo.">
+  <PageHead title="Demos" lede="Things people made at our build days and workshops, in a morning or an evening." sticker="shiny" />
+
+  <div class="wrap">
+    {
+      groups.map(({ id, event, demos: made }) => (
+        <section class="group" id={`from-${id}`} aria-labelledby={`from-${id}-title`}>
+          <div class="group-head">
+            <h2 class="heading" id={`from-${id}-title`}>{event ? <a href={`/events/${id}/`}>{event.data.title}</a> : "Build day"}</h2>
+            {event && <p class="muted">{longDate(event.data.start)}</p>}
+          </div>
+          <ul class="demos">
+            {made.map((demo) => (
+              <li>
+                <DemoCard demo={demo} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    {groups.length === 0 && <p class="lede empty">The first demos are on their way. Yours could be one of them.</p>}
+  </div>
+
+  <section class="section section-alt" aria-labelledby="share-title">
+    <div class="wrap share">
+      <div class="stack">
+        <h2 class="heading" id="share-title">Add yours</h2>
+        <p class="lede">
+          Claude Code helps you with the screenshot, a safety check and the sharing. You can put it here, on your own GitHub page, or send it
+          to us as a zip.
+        </p>
+        <p><a class="btn btn-primary" href="/build/#show">Share a demo</a></p>
+      </div>
+      <p class="small muted note">
+        Each demo belongs to the person who made it. A host looks at every one before it goes up, but please use the same care you would with
+        anything from the internet. Want yours taken down? <a href="/privacy/#demos">Tell one of the ambassadors</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .group {
+    padding-bottom: var(--section);
+    scroll-margin-top: 6rem;
+  }
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+  .group-head a {
+    color: inherit;
+    text-decoration-color: var(--coral);
+  }
+  .demos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .empty {
+    padding-bottom: var(--section);
+  }
+  .share {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .note {
+    max-width: var(--measure);
+  }
+</style>

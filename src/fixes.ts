@@ -58,13 +58,19 @@ export const fixes: Fix[] = [
     id: "forbidden-login",
     title: "403 after signing in",
     match: /request not allowed|403[^]*(login|log in|sign|auth)|(login|log in|sign|auth)[^]*403|forbidden/i,
-    todo: "Signed in with a Console account? Whoever made the organisation needs to give you the Claude Code or Developer role in its settings. Signed in with a Claude plan? Check that it is a paid one. A work VPN can also cause this, so try with it off.",
+    todo: "Signed in with a Platform (Console) account? Whoever made the organisation needs to give you the Claude Code or Developer role in its settings. Signed in with a Claude plan? Check that it is a paid one. A work VPN can also cause this, so try with it off.",
   },
   {
     id: "no-credit",
     title: "Credit balance is too low",
     match: /credit balance|insufficient credit|out of (prepaid )?credits/i,
-    todo: "Claude Code is using an organisation with no credits in it. Open Billing in the Console and check that the credits are there. If you have more than one organisation, type /logout, start claude again and choose the one with the credits.",
+    todo: "Claude Code is using an organisation with no credits in it. Open Billing on platform.claude.com and check that the event's credits are there. If you have more than one organisation, type /logout, start claude again and choose the one with the credits. The monthly API credits that come with some Claude plans don't work in Claude Code.",
+  },
+  {
+    id: "credits-on-plan",
+    title: "My event credits don't show, or I hit a plan limit",
+    match: /upgrade (to|your) |(usage|session|weekly) limit|desktop app|\bcredits?\b.*(claude\.ai|\bplan\b|\bapp\b|missing|show)/i,
+    todo: "You are probably signed in with your Claude.ai plan. The event's credits don't work with a Claude.ai plan or in the desktop app. Open Claude Code in the terminal, type /login, choose \"Anthropic Console account\" and sign in with your account from platform.claude.com. Using your own plan on purpose? Then you have reached its limit, and it resets after a while.",
   },
   {
     id: "not-logged-in",
